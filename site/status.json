@@ -1,12 +1,13 @@
 {
- "generated": "2026-12-05T11:24+01:00",
+ "generated": "2026-12-05T18:52+01:00",
  "today": "2026-12-05",
- "count": 5254,
+ "count": 5292,
  "perStore": {
   "lidl": 335,
   "aldi": 224,
   "penny": 889,
-  "metro": 1956,
+  "metro": 1885,
+  "dm": 109,
   "tesco": 328,
   "auchan": 730,
   "spar": 115,
@@ -21,34 +22,39 @@
   "penny": "https://www.penny.hu/ajanlatok",
   "metro": "https://www.metro.hu/ajanlataink/katalogusok",
   "ross": "https://www.rossmann.hu",
-  "dm": "https://www.dm.hu",
+  "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
   "muller": "https://www.mueller.hu"
  },
  "status": {
   "lidl": {
    "ok": true,
    "count": 329,
-   "sec": 5.3
+   "sec": 6.0
   },
   "aldi": {
    "ok": true,
    "count": 224,
-   "sec": 10.6
+   "sec": 9.8
   },
   "penny": {
    "ok": true,
    "count": 867,
-   "sec": 5.9
+   "sec": 9.4
   },
   "metro": {
    "ok": true,
-   "count": 1956,
-   "sec": 50.9
+   "count": 1885,
+   "sec": 49.5
+  },
+  "dm": {
+   "ok": true,
+   "count": 109,
+   "sec": 2.3
   },
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 246.2
+   "sec": 246.6
   }
  },
  "skipped": {
@@ -58,8 +64,8 @@
   "aldi:Szabadidő": 15,
   "aldi:Elektronika": 1,
   "penny:Non-Food": 59,
-  "metro:Nem élelmiszer": 511,
-  "metro:": 101
+  "metro:Nem élelmiszer": 502,
+  "metro:": 102
  },
  "aldiCats": {
   "Nassolnivalók": 29,
@@ -80,9 +86,9 @@
   "Elektronika": 1
  },
  "metroCats": {
-  "Élelmiszer": 1640,
-  "Nem élelmiszer": 842,
-  "": 101
+  "Élelmiszer": 1569,
+  "Nem élelmiszer": 832,
+  "": 102
  },
  "items": null
 }
