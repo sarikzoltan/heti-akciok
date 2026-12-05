@@ -260,6 +260,44 @@ def penny():
             time.sleep(0.3)
     return out
 
+# ---------- dm (Kiárusítás) ----------
+def dm():
+    out, seen = [], set()
+    for page in range(0, 10):
+        r = get("https://product-search.services.dmtech.com/hu/search/static",
+                params={"pageSize": 60, "currentPage": page, "query": "*", "popularFacet": "Kiárusítás"})
+        if r.status_code != 200:
+            if out: partial["dm"] = f"HTTP {r.status_code}"; break
+            r.raise_for_status()
+        j = r.json(); prods = j.get("products") or []
+        for x in prods:
+            td = x.get("tileData") or {}
+            if td.get("dan") in seen: continue
+            seen.add(td.get("dan"))
+            pr = ((td.get("price") or {}).get("price")) or {}
+            price = ft_from_text((pr.get("current") or {}).get("value"))
+            old = ft_from_text((pr.get("previous") or {}).get("value"))
+            title = x.get("title") or ((td.get("title") or {}).get("tileHeadline")) or ""
+            qty = ""
+            m = re.search(r",\s*([\d.,]+\s*(?:g|kg|ml|l|db|darab|tekercs|lap))\s*$", title)
+            if m: qty, title = m.group(1), title[:m.start()]
+            brand = x.get("brandName") or ""
+            name = f"{brand} {title}" if brand and brand.lower() not in title.lower() else title
+            up = None
+            ti = ((td.get("price") or {}).get("tileInfos") or [""])[0]
+            m = re.search(r"\(([\d\s\u00a0]+)(?:,(\d+))?\s*Ft\s*/\s*1\s*(kg|l|ml|g|db)\)", ti)
+            if m:
+                v = int(re.sub(r"\D", "", m.group(1))) + (float("0." + m.group(2)) if m.group(2) else 0)
+                u = m.group(3)
+                if u == "ml": v, u = v * 1000, "l"
+                if u == "g": v, u = v * 1000, "kg"
+                up = f"{round(v)} Ft/{u}"
+            x_ = item("dm", name, qty, price, old, cat=guess_cat(name), cond="kiárusítás, készlet erejéig", src="dm.hu", up=up)
+            if x_: out.append(x_)
+        if page >= (j.get("totalPages") or 1) - 1: break
+        time.sleep(1.5)
+    return out
+
 # ---------- METRO ----------
 # Az ár a bruttó (ÁFA-s) akciós ár; mellé kiírjuk a nettót. A régi ár a nem akciós nettó polci ár ÁFÁ-val.
 METRO_KEEP = re.compile(r"(?i)^élelmiszer|^ital|tisztít|higién|drog|kozmet|testápol|szépség|papír|mosó|mosogat|háztartási vegyi|vegyi|állateledel|baba")
@@ -391,7 +429,7 @@ def flyer_links():
     links.setdefault("tesco", "https://www.tesco.hu/akciok/katalogusok")
     links.setdefault("auchan", "https://auchan.hu/katalogusok")
     links.update({"lidl": "https://www.lidl.hu/c/szorolap/s10013623", "aldi": "https://www.aldi.hu/ajanlatok",
-                  "penny": "https://www.penny.hu/ajanlatok", "metro": "https://www.metro.hu/ajanlataink/katalogusok", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu",
+                  "penny": "https://www.penny.hu/ajanlatok", "metro": "https://www.metro.hu/ajanlataink/katalogusok", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
                   "muller": "https://www.mueller.hu"})
     return links
 
@@ -406,6 +444,7 @@ def main():
     own["aldi"] = run("aldi", aldi)
     own["penny"] = run("penny", penny)
     own["metro"] = run("metro", metro)
+    own["dm"] = run("dm", dm)
     arf = run("arfigyelo", arfigyelo)
     # ha egy saját forrás ma kiesett, az előző napi, még érvényes ajánlatait használjuk
     prev = []

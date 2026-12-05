@@ -233,7 +233,7 @@ const S={
  tesco:{n:'Tesco',bg:'#fff',fg:'#00539f',bd:'#00539f',src:'GVH Árfigyelő: a Tesco által akciósként jelentett termékek'},
  auchan:{n:'Auchan',bg:'#e2001a',fg:'#fff',src:'GVH Árfigyelő: az Auchan által akciósként jelentett termékek'},
  ross:{n:'Rossmann',bg:'#c3002f',fg:'#fff',src:'GVH Árfigyelő: a Rossmann által akciósként jelentett termékek'},
- dm:{n:'dm',bg:'#fff',fg:'#d4007a',bd:'#d4007a',src:'GVH Árfigyelő (a dm ritkán akcióz: négy hónapos árgarancia)'},
+ dm:{n:'dm',bg:'#fff',fg:'#d4007a',bd:'#d4007a',src:'dm.hu „Kiárusítás” termékei korábbi árral (a dm-nek nincs heti újságja, négy hónapos árgaranciával dolgozik), valamint a GVH Árfigyelő'},
  muller:{n:'Müller',bg:'#f07d00',fg:'#fff',src:'GVH Árfigyelő: a Müller által akciósként jelentett termékek. A Müller saját újságja (főleg márkaszintű százalékos kedvezmények) a linken lapozható'}
 };
 const C={zold:'Zöldség, gyümölcs',hus:'Hús, hal, felvágott',tej:'Tej, tojás, sajt',alap:'Alapélelmiszer, pékáru',fagy:'Készétel, fagyasztott',edes:'Édesség, nasi',ital:'Ital, kávé',vegy:'Háztartás, vegyi áru',drog:'Drogéria, baba',egyeb:'Állateledel'};
@@ -309,7 +309,7 @@ function cmp(){const cur=D.filter(d=>!d.next);const out=[];
   out.push(`<div class="cb"><h3>${esc(t)}<small>Ft/${u}</small></h3>`+rows.map(r=>`<div class="br${r.x.v<=rows[0].x.v*1.001?' best':''}">${badge(r.d.s)}<div class="bar" style="width:${Math.max(6,r.x.v/mx*100).toFixed(1)}%"></div><span class="v">${ft(r.x.v)}</span><span class="nm2">${esc(r.d.n)}${r.d.q?', '+esc(r.d.q):''}: ${ft(r.d.p)}${esc(r.d.u)}${r.d.k?' · '+esc(r.d.k):''}</span></div>`).join('')+'</div>')}
  $('cmp').innerHTML=out.join('')||'<p class="cnt">Most nincs olyan termék, amely több boltban is akciós.</p>'}
 function info(){const sts=META.status||{};const per={};D.forEach(d=>{if(!d.next)per[d.s]=(per[d.s]||0)+1});const links=META.links||{};
- const own={lidl:sts.lidl,aldi:sts.aldi,penny:sts.penny,metro:sts.metro};
+ const own={lidl:sts.lidl,aldi:sts.aldi,penny:sts.penny,metro:sts.metro,dm:sts.dm};
  $('sinfo').innerHTML=Object.keys(S).map(k=>{const o=own[k];const msg=!o?'':o.fallback?' <span class="er">Ma a saját forrás nem volt elérhető, ezért az előző napi, még érvényes ajánlatok szerepelnek.</span>':!o.ok?' <span class="er">Ma a saját forrás nem volt elérhető, ezért csak az Árfigyelő adatai szerepelnek.</span>':o.partial?' <span class="er">Ma a lista hiányos lehet (a forrás menet közben hibát adott).</span>':'';return `<div class="sc">${badge(k)} <span class="d">${(per[k]||0).toLocaleString('hu-HU')} aktuális ajánlat</span><p>${esc(S[k].src)}.${msg}</p>${links[k]?`<a class="lk" href="${esc(links[k])}" target="_blank" rel="noopener">Teljes újság / ajánlatok ↗</a>`:''}</div>`}).join('')+(sts.arfigyelo&&!sts.arfigyelo.ok?`<div class="sc"><p class="er">Az Árfigyelő ma nem volt elérhető; a Spar, Tesco, Auchan és drogéria adatok a legutóbbi sikeres frissítésből hiányozhatnak.</p></div>`:'')}
 function all(){stores();cats();grid();lst()}
 
