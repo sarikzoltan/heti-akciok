@@ -30,8 +30,8 @@ def get(url, **kw):
     for i in range(3):
         try:
             r = S.get(url, timeout=40, **kw)
-            if r.status_code in (429, 502, 503, 504):
-                time.sleep(3 * (i + 1)); continue
+            if r.status_code in (429, 500, 502, 503, 504) and i < 2:
+                time.sleep(4 * (i + 1)); continue
             return r
         except requests.RequestException:
             if i == 2: raise
@@ -93,6 +93,7 @@ def item(store, name, qty, price, old=None, cat=None, unit="", cond="", vf=None,
 
 status = {}
 skipped = {}
+partial = {}
 aldi_cats = {}
 ALDI_NONFOOD = re.compile(r"(?i)kényelem és divat|divat|textil|ruház|cipő|csizma|játék|barkács|kert|otthon|lakás|műszak|elektron|sport|autó|bútor|dekor|fürdőszoba|szabadidő|utazás|iroda|ajándék(?!.*élelm)|gyerekek részére|karácsonyi dísz")
 
@@ -121,6 +122,8 @@ def lidl():
     while True:
         r = get("https://www.lidl.hu/q/api/search", params={"assortment": "HU", "locale": "hu_HU", "version": "v2.0.0",
                 "category.id": "10068374", "fetchsize": 60, "offset": off})
+        if r.status_code != 200 and out:
+            partial["lidl"] = f"HTTP {r.status_code} a(z) {off}. tételnél"; break
         r.raise_for_status(); j = r.json()
         items = j.get("items") or []
         if first is None: first = items[:3]; dbg("lidl_sample", first)
@@ -222,6 +225,8 @@ def penny():
         page = 0
         while True:
             r = get(f"https://www.penny.hu/api/product-discovery/categories/{slug}/products", params={"page": page, "pageSize": 100})
+            if r.status_code != 200 and out:
+                partial["penny"] = f"HTTP {r.status_code}"; break
             r.raise_for_status(); j = r.json(); res = j.get("results") or []
             if page == 0: dbg(f"penny_sample_{slug}", res[:3])
             for d in res:
@@ -266,6 +271,8 @@ def metro():
     page, pages = 1, 1
     while page <= pages and page <= 120:
         r = get(base + "/searchdiscover/articlesearch/search", params={**q, "page": page})
+        if r.status_code != 200 and out:
+            partial["metro"] = f"HTTP {r.status_code} a(z) {page}. oldalon"; page += 1; continue
         r.raise_for_status(); j = r.json()
         pages = j.get("totalPages") or 1
         ids = sorted({x[:-4] for x in (j.get("resultIds") or [])})
@@ -400,6 +407,21 @@ def main():
     own["penny"] = run("penny", penny)
     own["metro"] = run("metro", metro)
     arf = run("arfigyelo", arfigyelo)
+    # ha egy saját forrás ma kiesett, az előző napi, még érvényes ajánlatait használjuk
+    prev = []
+    try:
+        with open(os.path.join(OUT, "data.json"), encoding="utf-8") as f: prev = json.load(f).get("items") or []
+    except Exception: pass
+    for s in own:
+        if not own[s] and prev:
+            old_items = [dict(i, k=(i.get("k") + ", " if i.get("k") else "") + "előző napi adat") for i in prev
+                         if i.get("s") == s and i.get("src") != "arfigyelo" and (not i.get("vt") or i["vt"] >= TODAY.isoformat())]
+            if old_items:
+                own[s] = old_items
+                status.setdefault(s, {})["fallback"] = len(old_items)
+                print(f"[{s}] tartalék: {len(old_items)} előző napi tétel")
+    for s, why in partial.items():
+        status.setdefault(s, {})["partial"] = why
     items = []
     for v in own.values(): items += v
     # Árfigyelő: azoknál a láncoknál, ahol a saját forrás működött, csak az ott hiányzó tételeket vesszük hozzá
