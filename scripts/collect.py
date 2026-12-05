@@ -1,0 +1,342 @@
+"""Heti akciók gyűjtése. GitHub Actions alatt fut, naponta.
+Kimenet: site/data.json (ajánlatok) és site/status.json (forrásonkénti állapot).
+
+Források:
+  - Lidl:   www.lidl.hu/q/api/search (Étel & ital ajánlatok)
+  - Aldi:   asl.api.aldi.hu/commerce/v3/product-search (promotionKey = dátum)
+  - Penny:  www.penny.hu/api/product-discovery/categories/<heti-kategória>/products
+  - GVH Árfigyelő (arfigyelo.gvh.hu/api): minden lánc akciós (DISCOUNTED) árai
+  - Újság-linkek: Tesco, Spar, Auchan
+"""
+import datetime as dt
+import json, os, re, sys, time, traceback
+from zoneinfo import ZoneInfo
+import requests
+
+TZ = ZoneInfo("Europe/Budapest")
+NOW = dt.datetime.now(TZ)
+TODAY = NOW.date()
+OUT = os.path.join(os.path.dirname(__file__), "..", "site")
+DEBUG = os.environ.get("AKCIO_DEBUG") == "1"
+
+S = requests.Session()
+S.headers.update({
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "Accept-Language": "hu-HU,hu;q=0.9",
+    "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
+})
+
+def get(url, **kw):
+    for i in range(3):
+        try:
+            r = S.get(url, timeout=40, **kw)
+            if r.status_code in (429, 502, 503, 504):
+                time.sleep(3 * (i + 1)); continue
+            return r
+        except requests.RequestException:
+            if i == 2: raise
+            time.sleep(3 * (i + 1))
+    return r
+
+def dbg(name, obj):
+    if DEBUG:
+        os.makedirs("out", exist_ok=True)
+        with open(f"out/{name}.json", "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+
+# ---------- kategóriák ----------
+CATS = ["zold", "hus", "tej", "alap", "fagy", "edes", "ital", "vegy", "drog", "egyeb"]
+RULES = [
+    ("drog", r"fogkr|fogkef|sampon|tusf|tusol|dezod|szappan|krém(?!.*(sajt|tejföl|torta|leves|csoki|kakaó))|arckr|testápol|borotv|pelenk|törlőkend|betét|tampon|zsebkend|kozmet|smink|rúzs|hajfest|parfüm|vitamin|étrend-kieg|higiénia|szépség|baba(?!piskóta)|popsi|fültisztító|vatta|szájvíz"),
+    ("vegy", r"mosó|mosog|öblít|tisztít|wc|fertőtl|folt|vanish|persil|ariel|finish|somat|bref|domestos|toalettpapír|papírtörlő|kéztörlő|szalvéta|sütőpapír|alufólia|fólia|szemeteszsák|szivacs|gyertya|háztartás|zacskó|tabletta.*mosogat"),
+    ("egyeb", r"kutya|macska|állateledel|whiskas|felix|pedigree|friskies|kisállat|madáreleség"),
+    ("ital", r"\bsör\b|sörök|bor\b|borok|pezsgő|vodka|whisk|gin\b|rum\b|likőr|pálinka|unicum|üdítő|ásványvíz|víz\b|gyümölcslé|\blé\b|nektár|szörp|kávé|kapszula.*kávé|tea\b|teák|energiaital|ital|cola|tonic|kombucha"),
+    ("zold", r"zöldség|gyümölcs|alma|körte|banán|narancs|mandarin|klementin|citrom|grape|grép|kiwi|szőlő|avokádó|ananász|mangó|burgonya|krumpli|hagyma|paradicsom|paprika|uborka|répa|retek|káposzta|saláta|gomba|tök\b|cukkini|brokkoli|karfiol|spenót|datolyaszilva|pomelo|petrezselyem|zeller|cékla|fokhagyma|bogyós|áfonya(?!.*szárított)"),
+    ("hus", r"hús|csirke|pulyka|sertés|marha|borjú|kacsa|liba|darált|karaj|tarja|comb|mell|szárny|oldalas|kolbász|szalámi|sonka|virsli|felvágott|szalonna|bacon|pástétom|májas|hurka|kocsonya|hal\b|halak|lazac|ponty|tonhal|hekk|garnéla|rák|csülök|füstölt|párizsi|gyöngytyúk"),
+    ("tej", r"tej|sajt|joghurt|kefir|tejföl|túró|vaj\b|vajkrém|margarin|tejszín|főzőkrém|habtejszín|mascarpone|mozzarella|trappista|camembert|gouda|ementáli|puding|desszert.*tej|tojás|ivójoghurt|skyr|zabital|szójaital|növényi ital"),
+    ("fagy", r"fagyasztott|mirelit|gyorsfagy|pizza|lasagne|készétel|leveles tészta|jégkrém|fagylalt|hasábburgonya|nuggets|rántott|panírozott|saláta.*majonéz|szendvicskrém"),
+    ("edes", r"csoki|csokolád|bonbon|praliné|keksz|ostya|szelet|cukor(?!.*(kristály|porcukor|nádcukor))|cukorka|gumicukor|szaloncukor|nasi|chips|ropi|pattogatott|mogyoró|dió(?!.*darált)|mandula|kesudió|pisztácia|aszalt|datolya|bejgli|torta|sütemény|fánk|croissant|muffin|kakaó|nutella|mogyorókrém|müzli|zabpehely|gabonapehely|nápolyi|piskóta|marcipán|lekvár|méz\b"),
+    ("alap", r"liszt|cukor|só\b|olaj|ecet|rizs|tészta|spagetti|makaróni|bab\b|lencse|konzerv|befőtt|ketchup|majonéz|mustár|szósz|fűszer|bors|paprika.*őrölt|leves|kenyér|zsemle|kifli|bagett|kalács|péksüt|pékáru|párna|pogácsa|vekni|cipó|tortilla|pirítós|élesztő|sütőpor|vanília|puding.*por|tortakrém|kenőkrém|püré|zsír"),
+]
+RULES = [(c, re.compile(p, re.I)) for c, p in RULES]
+
+ARF_TOP = {"tejtermek_sajt_tojas": "tej", "hus_hal_felvagott": "hus", "zoldseg_gyumolcs": "zold", "pekaru": "alap",
+           "tartos_elelmiszerek_italok": None, "specialis_etrend": None, "baba": "drog", "haztartas": "vegy",
+           "szepseg_es_higienia": "drog"}
+
+def guess_cat(name, hint=""):
+    txt = f"{name} {hint}"
+    for c, rx in RULES:
+        if rx.search(txt):
+            return c
+    return "alap"
+
+# ---------- segédek ----------
+def num(x):
+    try:
+        return float(str(x).replace(" ", "").replace(" ", "").replace(",", "."))
+    except Exception:
+        return None
+
+def ft_from_text(t):
+    if not t: return None
+    m = re.search(r"(\d[\d\s .]*)", str(t))
+    return int(re.sub(r"\D", "", m.group(1))) if m else None
+
+def item(store, name, qty, price, old=None, cat=None, unit="", cond="", vf=None, vt=None, src="", up=None):
+    if not name or not price: return None
+    price = round(price)
+    old = round(old) if old and old > price * 1.005 else None
+    return {"s": store, "n": re.sub(r"\s+", " ", name).strip(), "q": (qty or "").strip(), "p": price, "o": old,
+            "c": cat or guess_cat(name), "u": unit, "k": cond, "vf": vf, "vt": vt, "src": src,
+            **({"up": up} if up else {})}
+
+status = {}
+def run(name, fn):
+    t0 = time.time()
+    try:
+        res = [x for x in fn() if x]
+        status[name] = {"ok": True, "count": len(res), "sec": round(time.time() - t0, 1)}
+        print(f"[{name}] {len(res)} tétel", flush=True)
+        return res
+    except Exception as e:
+        status[name] = {"ok": False, "error": f"{type(e).__name__}: {e}"[:300], "sec": round(time.time() - t0, 1)}
+        print(f"[{name}] HIBA: {e}", flush=True); traceback.print_exc()
+        return []
+
+# ---------- Lidl ----------
+def lidl():
+    out, off, seen = [], 0, set()
+    first = None
+    while True:
+        r = get("https://www.lidl.hu/q/api/search", params={"assortment": "HU", "locale": "hu_HU", "version": "v2.0.0",
+                "category.id": "10068374", "fetchsize": 60, "offset": off})
+        r.raise_for_status(); j = r.json()
+        items = j.get("items") or []
+        if first is None: first = items[:3]; dbg("lidl_sample", first)
+        for it in items:
+            d = ((it.get("gridbox") or {}).get("data")) or {}
+            pid = d.get("productId") or d.get("erpNumber") or d.get("fullTitle")
+            if pid in seen: continue
+            seen.add(pid)
+            pr = d.get("price") or {}
+            price = pr.get("price")
+            old = pr.get("oldPrice") or ((pr.get("discount") or {}).get("deletedPrice"))
+            cond = []
+            lp = d.get("lidlPlus") or []
+            if lp:
+                lpp = (lp[0].get("price") or {}).get("price") if isinstance(lp[0], dict) else None
+                if lpp and price and lpp < price:
+                    old = old or price; price = lpp; cond.append("Lidl Plus ár")
+            st = d.get("stockAvailability") or {}
+            vf = vt = None
+            for b in (st.get("badgeInfoV2") or []):
+                if b.get("validFrom"): vf = dt.datetime.fromtimestamp(b["validFrom"], TZ).date().isoformat()
+                if b.get("validUntil"): vt = dt.datetime.fromtimestamp(b["validUntil"], TZ).date().isoformat()
+            qty = ((pr.get("packaging") or {}).get("text")) or ""
+            title = d.get("fullTitle") or d.get("title") or ""
+            brand = (d.get("brand") or {}).get("name") if isinstance(d.get("brand"), dict) else ""
+            name = title if not brand or brand.lower() in title.lower() else f"{brand} {title}"
+            unit = ""
+            if qty and re.fullmatch(r"(?i)\s*(1\s*)?kg\s*", qty): unit, qty = "/kg", ""
+            base = ((pr.get("basePrice") or {}).get("text")) or ""
+            x = item("lidl", name, qty, price, old, unit=unit, cond=", ".join(cond), vf=vf, vt=vt, src="lidl.hu",
+                     up=base or None)
+            if x: out.append(x)
+        off += len(items)
+        if not items or off >= (j.get("numFound") or 0) or off > 3000: break
+        time.sleep(0.4)
+    return out
+
+# ---------- Aldi ----------
+def aldi():
+    out, seen = [], set()
+    keys = [(TODAY + dt.timedelta(days=d)) for d in range(-8, 8)]
+    for k in keys:
+        off = 0
+        while True:
+            r = get("https://asl.api.aldi.hu/commerce/v3/product-search", params={"currency": "HUF", "serviceType": "walk-in",
+                    "limit": 60, "offset": off, "sort": "relevance", "servicePoint": "J065", "promotionKey": k.isoformat()})
+            if r.status_code != 200: break
+            j = r.json(); data = j.get("data") or []
+            total = (((j.get("meta") or {}).get("pagination")) or {}).get("totalCount") or 0
+            if off == 0 and data and k == keys[0]: dbg("aldi_sample", data[:2])
+            for d in data:
+                sku = d.get("sku")
+                if sku in seen: continue
+                seen.add(sku)
+                p = d.get("price") or {}
+                price = (p.get("amountRelevant") or p.get("amount") or 0) / 100
+                old = ft_from_text(p.get("wasPriceDisplay"))
+                cat = ((d.get("categories") or [{}])[0]).get("name", "")
+                name = d.get("name") or ""
+                brand = d.get("brandName") or ""
+                if brand and brand.lower() not in name.lower() and len(brand) < 30: name = f"{brand.title()} {name}"
+                qty = d.get("sellingSize") or ""
+                name = re.sub(r",\s*" + re.escape(qty) + r"\s*$", "", name) if qty else name
+                cond = []
+                if p.get("bottleDeposit"): cond.append(f"+{int(p['bottleDeposit']/100)} Ft betétdíj")
+                vt = (k + dt.timedelta(days=6 if k.weekday() == 3 else 5)).isoformat()
+                x = item("aldi", name, qty, price, old, cat=guess_cat(name, cat), cond=", ".join(cond),
+                         vf=k.isoformat(), vt=vt, src="aldi.hu", up=p.get("comparisonDisplay"))
+                if x: out.append(x)
+            off += len(data)
+            if not data or off >= total: break
+            time.sleep(0.3)
+        time.sleep(0.2)
+    return out
+
+# ---------- Penny ----------
+def penny():
+    html = get("https://www.penny.hu/ajanlatok").text
+    slugs = sorted(set(re.findall(r"ajanlatok-\d{8}-koezoett(?=[\"\\-])", html)))
+    slugs = sorted(set(s.rstrip("-") for s in slugs)) or ["oesszes-ajanlat-99000000"]
+    out, seen = [], set()
+    for slug in slugs:
+        page = 0
+        while True:
+            r = get(f"https://www.penny.hu/api/product-discovery/categories/{slug}/products", params={"page": page, "pageSize": 100})
+            r.raise_for_status(); j = r.json(); res = j.get("results") or []
+            if page == 0: dbg(f"penny_sample_{slug}", res[:3])
+            for d in res:
+                if d.get("sku") in seen: continue
+                seen.add(d.get("sku"))
+                pr = d.get("price") or {}
+                reg = (pr.get("regular") or {}).get("value")
+                loy = (pr.get("loyalty") or {}).get("value")
+                if not reg: continue
+                price, old, cond = reg / 100, None, []
+                tags = (pr.get("regular") or {}).get("tags") or []
+                for key in ("crossed", "strikePrice", "previousPrice", "oldPrice"):
+                    if (pr.get(key) or {}) and isinstance(pr.get(key), dict) and pr[key].get("value"):
+                        old = pr[key]["value"] / 100
+                if loy and loy < reg:
+                    old = old or price; price = loy / 100; cond.append("PENNY Kártyával")
+                amount = d.get("amount") or ""
+                qty = f"{amount} {d.get('volumeLabelShort') or ''}".strip() if amount else ""
+                vf, vt = pr.get("validityStart"), pr.get("validityEnd")
+                name = (d.get("name") or "").title() if (d.get("name") or "").isupper() else d.get("name")
+                x = item("penny", name, qty, price, old, cat=guess_cat(name, d.get("category", "")), cond=", ".join(cond),
+                         vf=vf, vt=vt, src="penny.hu")
+                if x: out.append(x)
+            page += 1
+            if not res or page * 100 >= (j.get("total") or 0) or page > 30: break
+            time.sleep(0.3)
+    return out
+
+# ---------- GVH Árfigyelő ----------
+CHAIN = {"aldi": "aldi", "auchan": "auchan", "lidl": "lidl", "penny": "penny", "spar": "spar", "tesco": "tesco",
+         "dm": "dm", "müller": "muller", "mueller": "muller", "rossmann": "ross"}
+def arfigyelo():
+    cats = get("https://arfigyelo.gvh.hu/api/categories").json()["categories"]
+    l2 = [(top["path"], n["id"]) for top in cats for n in top.get("categoryNodes", [])]
+    out, seen = [], set()
+    for top, cid in l2:
+        off = 0
+        while True:
+            r = get(f"https://arfigyelo.gvh.hu/api/products-by-category/{cid}", params={"limit": 48, "offset": off, "order": "unitAmount_asc"})
+            if r.status_code != 200: break
+            j = r.json(); prods = j.get("products") or []
+            for p in prods:
+                for c in p.get("pricesOfChainStores") or []:
+                    ch = CHAIN.get((c.get("name") or "").strip().lower())
+                    if not ch: continue
+                    types = {x.get("type"): x for x in c.get("prices") or []}
+                    disc = types.get("DISCOUNTED") or types.get("LOYALTY") or types.get("LOYALTY_DISCOUNTED")
+                    if not disc: continue
+                    key = (ch, p.get("id"))
+                    if key in seen: continue
+                    seen.add(key)
+                    norm = (types.get("NORMAL") or {}).get("amount")
+                    cond = "kártyával" if "LOYALTY" in (disc.get("type") or "") else ""
+                    if not disc.get("sameAmountEverywhere", True): cond = (cond + ", " if cond else "") + "boltonként eltérhet"
+                    cat = ARF_TOP.get(top) or guess_cat(p.get("name", ""), p.get("categoryPath", ""))
+                    unit = "/kg" if p.get("bulk") and p.get("unit") == "kg" else ""
+                    up = f"{round(disc['unitAmount'])} Ft/{p.get('unit')}" if disc.get("unitAmount") and p.get("unit") and not unit else None
+                    pk = p.get("packaging")
+                    qty = ""
+                    if pk and not p.get("bulk"):
+                        v = num(pk)
+                        u = p.get("unit") or ""
+                        if v and u in ("kg", "l"):
+                            qty = (f"{int(v*1000)} {'g' if u=='kg' else 'ml'}" if v < 1 else f"{str(v).rstrip('0').rstrip('.').replace('.',',')} {u}")
+                    x = item(ch, p.get("name", ""), qty, disc.get("amount"), norm, cat=cat, unit=unit, cond=cond,
+                             src="arfigyelo", up=up)
+                    if x: out.append(x)
+            off += len(prods)
+            if not prods or off >= (j.get("count") or 0): break
+            time.sleep(0.25)
+        time.sleep(0.15)
+    return out
+
+# ---------- újság-linkek ----------
+def flyer_links():
+    links = {}
+    try:
+        h = get("https://www.tesco.hu/akciok/katalogusok").text
+        for kind, path in re.findall(r'href="(/akciok/katalogusok/(hipermarket|szupermarket|katalogus)/[^"]+)"', h)[:0]:
+            pass
+        m = re.findall(r'/akciok/katalogusok/(hipermarket|szupermarket)/(tesco-ujsag-\d{4}-\d{2}-\d{2})', h)
+        if m:
+            latest = max(m, key=lambda x: x[1])
+            links["tesco"] = f"https://www.tesco.hu/akciok/katalogusok/{latest[0]}/{latest[1]}/1"
+    except Exception as e: print("tesco link", e)
+    try:
+        h = get("https://auchan.hu/katalogusok").text
+        m = sorted(set(re.findall(r'https://reklamujsag\.auchan\.hu/online-katalogusok/\d{4}/[a-z0-9]+/[^"\'\s<>]*heti-hipermarket[^"\'\s<>]*', h)))
+        if m: links["auchan"] = m[-1]
+    except Exception as e: print("auchan link", e)
+    try:
+        r = get("https://szorolap.spar.hu/spar/")
+        m = sorted(set(re.findall(r'/spar/(\d{6}-\d+-spar-szorolap[a-z\-]*)/', r.text)))
+        if m: links["spar"] = f"https://szorolap.spar.hu/spar/{m[-1]}/"
+    except Exception as e: print("spar link", e)
+    links.setdefault("spar", "https://www.spar.hu/ajanlatok")
+    links.setdefault("tesco", "https://www.tesco.hu/akciok/katalogusok")
+    links.setdefault("auchan", "https://auchan.hu/katalogusok")
+    links.update({"lidl": "https://www.lidl.hu/c/szorolap/s10013623", "aldi": "https://www.aldi.hu/ajanlatok",
+                  "penny": "https://www.penny.hu/ajanlatok", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu",
+                  "muller": "https://www.mueller.hu"})
+    return links
+
+# ---------- összefésülés ----------
+def norm_name(n):
+    return re.sub(r"[^a-z0-9áéíóöőúüű]", "", n.lower())
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    own = {}
+    own["lidl"] = run("lidl", lidl)
+    own["aldi"] = run("aldi", aldi)
+    own["penny"] = run("penny", penny)
+    arf = run("arfigyelo", arfigyelo)
+    items = []
+    for v in own.values(): items += v
+    # Árfigyelő: azoknál a láncoknál, ahol a saját forrás működött, csak az ott hiányzó tételeket vesszük hozzá
+    have = {s: {norm_name(i["n"])[:18] for i in own[s]} for s in own}
+    for i in arf:
+        if i["s"] in have and own[i["s"]] and norm_name(i["n"])[:18] in have[i["s"]]:
+            continue
+        items.append(i)
+    # lejárt ajánlatok kiszűrése, a nem induló (következő heti) ajánlatok megjelölése
+    keep = []
+    for i in items:
+        if i.get("vt") and i["vt"] < TODAY.isoformat(): continue
+        i["next"] = bool(i.get("vf") and i["vf"] > TODAY.isoformat())
+        keep.append(i)
+    for n, i in enumerate(keep): i["id"] = f"d{n}"
+    links = flyer_links()
+    per = {}
+    for i in keep: per[i["s"]] = per.get(i["s"], 0) + 1
+    meta = {"generated": NOW.isoformat(timespec="minutes"), "today": TODAY.isoformat(), "count": len(keep),
+            "perStore": per, "links": links, "status": status}
+    with open(os.path.join(OUT, "data.json"), "w", encoding="utf-8") as f:
+        json.dump({"meta": meta, "items": keep}, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(OUT, "status.json"), "w", encoding="utf-8") as f:
+        json.dump(meta | {"items": None}, f, ensure_ascii=False, indent=1)
+    print(json.dumps(meta, ensure_ascii=False, indent=1))
+    if not keep:
+        sys.exit("Nincs egyetlen ajánlat sem: a régi adat marad.")
+
+if __name__ == "__main__":
+    main()
