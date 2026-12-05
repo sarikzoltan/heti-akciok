@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-05T11:10+01:00",
+ "generated": "2026-12-05T11:17+01:00",
  "today": "2026-12-05",
- "count": 5251,
+ "count": 5254,
  "perStore": {
   "lidl": 335,
   "aldi": 224,
   "penny": 889,
-  "metro": 1953,
+  "metro": 1956,
   "tesco": 328,
   "auchan": 730,
   "spar": 115,
@@ -28,27 +28,27 @@
   "lidl": {
    "ok": true,
    "count": 329,
-   "sec": 6.4
+   "sec": 8.2
   },
   "aldi": {
    "ok": true,
    "count": 224,
-   "sec": 10.9
+   "sec": 11.4
   },
   "penny": {
    "ok": true,
    "count": 867,
-   "sec": 8.3
+   "sec": 7.4
   },
   "metro": {
    "ok": true,
-   "count": 1953,
-   "sec": 57.1
+   "count": 1956,
+   "sec": 62.9
   },
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 295.7
+   "sec": 312.6
   }
  },
  "skipped": {
@@ -59,7 +59,7 @@
   "aldi:Elektronika": 1,
   "penny:Non-Food": 59,
   "metro:Nem élelmiszer": 511,
-  "metro:": 102
+  "metro:": 101
  },
  "aldiCats": {
   "Nassolnivalók": 29,
@@ -80,9 +80,9 @@
   "Elektronika": 1
  },
  "metroCats": {
-  "Élelmiszer": 1637,
+  "Élelmiszer": 1640,
   "Nem élelmiszer": 842,
-  "": 102
+  "": 101
  },
  "items": null
 }
