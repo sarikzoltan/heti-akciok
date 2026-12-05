@@ -1,8 +1,9 @@
 {
- "generated": "2026-12-05T18:52+01:00",
+ "generated": "2026-12-05T19:29+01:00",
  "today": "2026-12-05",
- "count": 5292,
+ "count": 5464,
  "perStore": {
+  "prima": 172,
   "lidl": 335,
   "aldi": 224,
   "penny": 889,
@@ -21,6 +22,7 @@
   "aldi": "https://www.aldi.hu/ajanlatok",
   "penny": "https://www.penny.hu/ajanlatok",
   "metro": "https://www.metro.hu/ajanlataink/katalogusok",
+  "prima": "https://www.prima.hu/aktualis-ajanlataink/",
   "ross": "https://www.rossmann.hu",
   "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
   "muller": "https://www.mueller.hu"
@@ -29,32 +31,39 @@
   "lidl": {
    "ok": true,
    "count": 329,
-   "sec": 6.0
+   "sec": 5.1
   },
   "aldi": {
    "ok": true,
    "count": 224,
-   "sec": 9.8
+   "sec": 12.2
   },
   "penny": {
    "ok": true,
    "count": 867,
-   "sec": 9.4
+   "sec": 11.5
   },
   "metro": {
    "ok": true,
    "count": 1885,
-   "sec": 49.5
+   "sec": 57.5
   },
   "dm": {
    "ok": true,
    "count": 109,
-   "sec": 2.3
+   "sec": 2.1
+  },
+  "prima": {
+   "ok": true,
+   "count": 172,
+   "manual": true,
+   "updated": "2026-12-05",
+   "total": 172
   },
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 246.6
+   "sec": 310.7
   }
  },
  "skipped": {
