@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 concurrency:
@@ -50,6 +51,12 @@ jobs:
           git add site/data.json site/status.json
           git commit -m "Akciók frissítése $(TZ=Europe/Budapest date '+%Y-%m-%d %H:%M')" || echo "nincs változás"
           git push
+      - name: figyelolista
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/watch.py
       - uses: actions/configure-pages@v5
         if: steps.gate.outputs.go == 'true'
       - uses: actions/upload-pages-artifact@v4

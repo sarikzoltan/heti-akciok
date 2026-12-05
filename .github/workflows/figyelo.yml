@@ -1,0 +1,25 @@
+name: figyelo
+# Új vagy módosított "Figyelés: ..." issue esetén azonnal lefuttatja a figyelőt
+# (a mai adatokkal), így rögtön jön visszaigazolás / találat e-mailben.
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: figyelo
+  cancel-in-progress: false
+jobs:
+  watch:
+    if: github.event.issue.user.login == github.repository_owner && (startsWith(github.event.issue.title, 'Figyelés') || startsWith(github.event.issue.title, 'figyelés') || startsWith(github.event.issue.title, 'Figyeles'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests==2.32.3
+      - env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/watch.py
