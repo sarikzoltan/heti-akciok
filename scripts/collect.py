@@ -47,10 +47,13 @@ def dbg(name, obj):
 # ---------- kategóriák ----------
 CATS = ["zold", "hus", "tej", "alap", "fagy", "edes", "ital", "vegy", "drog", "egyeb"]
 RULES = [
+    ("ital", r"fehérbor|vörösbor|rosébor|siller|\bbor\b|borok|pezsgő|prosecco|\bbrut\b|gyöngyözőbor|pálinka|whisk|vodka|\brum\b|\bgin\b|likőr|unicum|\bsör\b|sörök|cider|porto|metaxa|tokaji|aszú"),
     ("drog", r"fogkr|fogkef|sampon|tusf|tusol|dezod|szappan|arckrém|kézkrém|testkrém|bőrápol|nappali krém|éjszakai krém|szemkörny|testápol|borotv|pelenk|törlőkend|betét|tampon|zsebkend|kozmet|smink|rúzs|hajfest|parfüm|vitamin|étrend-kieg|higiénia|szépség|baba(?!piskóta)|popsi|fültisztító|vatta|szájvíz"),
     ("vegy", r"mosó|mosog|öblít|tisztít|wc|fertőtl|folt|vanish|persil|ariel|finish|somat|bref|domestos|toalettpapír|papírtörlő|kéztörlő|szalvéta|sütőpapír|alufólia|fólia|szemeteszsák|szivacs|gyertya|háztartás|zacskó|tabletta.*mosogat"),
     ("egyeb", r"kutya|macska|állateledel|whiskas|felix|pedigree|friskies|kisállat|madáreleség"),
     ("ital", r"\bsör\b|sörök|bor\b|borok|pezsgő|vodka|whisk|gin\b|rum\b|likőr|pálinka|unicum|üdítő|ásványvíz|víz\b|gyümölcslé|\blé\b|nektár|szörp|kávé|kapszula.*kávé|tea\b|teák|energiaital|ital|cola|tonic|kombucha"),
+    ("edes", r"perec|pálcika|pirított magv|kesudió|földimogyoró|mogyoró|chips|ropi|tallér|nachos|popcorn"),
+    ("hus", r"bacon|sonka|szalámi|kolbász|virsli|tarja|karaj|csülök|szalonna"),
     ("zold", r"zöldség|gyümölcs|alma|körte|banán|narancs|mandarin|klementin|citrom|grape|grép|kiwi|szőlő|avokádó|ananász|mangó|burgonya|krumpli|hagyma|paradicsom|paprika|uborka|répa|retek|káposzta|saláta|gomba|tök\b|cukkini|brokkoli|karfiol|spenót|datolyaszilva|pomelo|petrezselyem|zeller|cékla|fokhagyma|bogyós|áfonya(?!.*szárított)"),
     ("hus", r"hús|csirke|pulyka|sertés|marha|borjú|kacsa|liba|darált|karaj|tarja|comb|mell|szárny|oldalas|kolbász|szalámi|sonka|virsli|felvágott|szalonna|bacon|pástétom|májas|hurka|kocsonya|hal\b|halak|lazac|ponty|tonhal|hekk|garnéla|rák|csülök|füstölt|párizsi|gyöngytyúk"),
     ("tej", r"tej|sajt|joghurt|kefir|tejföl|túró|vaj\b|vajkrém|margarin|tejszín|főzőkrém|habtejszín|mascarpone|mozzarella|trappista|camembert|gouda|ementáli|puding|desszert.*tej|tojás|ivójoghurt|skyr|zabital|szójaital|növényi ital"),
@@ -298,6 +301,22 @@ def dm():
         time.sleep(1.5)
     return out
 
+# ---------- kézzel rögzített források (site/manual/*.json) ----------
+# Olyan láncokhoz, amelyek oldala géppel nem érhető el (pl. a prima.hu tiltja a GitHub szervereit).
+def manual():
+    import glob
+    out = []
+    for fn in sorted(glob.glob(os.path.join(OUT, "manual", "*.json"))):
+        with open(fn, encoding="utf-8") as f: doc = json.load(f)
+        s = doc["store"]; live = 0
+        for d in doc.get("items") or []:
+            if d.get("vt") and d["vt"] < TODAY.isoformat(): continue
+            x = item(s, d["n"], d.get("q", ""), d["p"], d.get("o"), cat=d.get("c") or guess_cat(d["n"]), unit=d.get("u", ""),
+                     cond=d.get("k", ""), vf=d.get("vf"), vt=d.get("vt"), src=d.get("src") or "manual", up=d.get("up"))
+            if x: out.append(x); live += 1
+        status[s] = {"ok": True, "count": live, "manual": True, "updated": doc.get("updated"), "total": len(doc.get("items") or [])}
+    return out
+
 # ---------- METRO ----------
 # Az ár a bruttó (ÁFA-s) akciós ár; mellé kiírjuk a nettót. A régi ár a nem akciós nettó polci ár ÁFÁ-val.
 METRO_KEEP = re.compile(r"(?i)^élelmiszer|^ital|tisztít|higién|drog|kozmet|testápol|szépség|papír|mosó|mosogat|háztartási vegyi|vegyi|állateledel|baba")
@@ -429,7 +448,7 @@ def flyer_links():
     links.setdefault("tesco", "https://www.tesco.hu/akciok/katalogusok")
     links.setdefault("auchan", "https://auchan.hu/katalogusok")
     links.update({"lidl": "https://www.lidl.hu/c/szorolap/s10013623", "aldi": "https://www.aldi.hu/ajanlatok",
-                  "penny": "https://www.penny.hu/ajanlatok", "metro": "https://www.metro.hu/ajanlataink/katalogusok", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
+                  "penny": "https://www.penny.hu/ajanlatok", "metro": "https://www.metro.hu/ajanlataink/katalogusok", "prima": "https://www.prima.hu/aktualis-ajanlataink/", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
                   "muller": "https://www.mueller.hu"})
     return links
 
@@ -445,6 +464,7 @@ def main():
     own["penny"] = run("penny", penny)
     own["metro"] = run("metro", metro)
     own["dm"] = run("dm", dm)
+    man = manual()
     arf = run("arfigyelo", arfigyelo)
     # ha egy saját forrás ma kiesett, az előző napi, még érvényes ajánlatait használjuk
     prev = []
@@ -461,7 +481,7 @@ def main():
                 print(f"[{s}] tartalék: {len(old_items)} előző napi tétel")
     for s, why in partial.items():
         status.setdefault(s, {})["partial"] = why
-    items = []
+    items = list(man)
     for v in own.values(): items += v
     # Árfigyelő: azoknál a láncoknál, ahol a saját forrás működött, csak az ott hiányzó tételeket vesszük hozzá
     have = {s: {norm_name(i["n"])[:18] for i in own[s]} for s in own}
