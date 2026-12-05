@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T10:27+01:00",
+ "generated": "2026-12-05T10:35+01:00",
  "today": "2026-12-05",
  "count": 3298,
  "perStore": {
@@ -26,22 +26,22 @@
   "lidl": {
    "ok": true,
    "count": 329,
-   "sec": 5.6
+   "sec": 5.5
   },
   "aldi": {
    "ok": true,
    "count": 224,
-   "sec": 11.3
+   "sec": 12.2
   },
   "penny": {
    "ok": true,
    "count": 867,
-   "sec": 7.7
+   "sec": 9.0
   },
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 354.3
+   "sec": 354.2
   }
  },
  "skipped": {
