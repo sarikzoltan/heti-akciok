@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-05T10:21+01:00",
+ "generated": "2026-12-05T10:27+01:00",
  "today": "2026-12-05",
- "count": 3301,
+ "count": 3298,
  "perStore": {
-  "lidl": 326,
-  "aldi": 236,
+  "lidl": 335,
+  "aldi": 224,
   "penny": 889,
   "tesco": 328,
   "auchan": 730,
@@ -25,28 +25,28 @@
  "status": {
   "lidl": {
    "ok": true,
-   "count": 320,
-   "sec": 5.7
+   "count": 329,
+   "sec": 5.6
   },
   "aldi": {
    "ok": true,
-   "count": 236,
-   "sec": 10.6
+   "count": 224,
+   "sec": 11.3
   },
   "penny": {
    "ok": true,
    "count": 867,
-   "sec": 6.5
+   "sec": 7.7
   },
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 286.0
+   "sec": 354.3
   }
  },
  "skipped": {
   "lidl:P+F": 7,
-  "lidl:F+V": 9,
+  "aldi:Kényelem és divat": 12,
   "aldi:Otthon és a kertben": 33,
   "aldi:Szabadidő": 15,
   "aldi:Elektronika": 1,
