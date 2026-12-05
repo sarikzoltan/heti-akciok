@@ -47,7 +47,7 @@ def dbg(name, obj):
 # ---------- kategóriák ----------
 CATS = ["zold", "hus", "tej", "alap", "fagy", "edes", "ital", "vegy", "drog", "egyeb"]
 RULES = [
-    ("drog", r"fogkr|fogkef|sampon|tusf|tusol|dezod|szappan|krém(?!.*(sajt|tejföl|torta|leves|csoki|kakaó))|arckr|testápol|borotv|pelenk|törlőkend|betét|tampon|zsebkend|kozmet|smink|rúzs|hajfest|parfüm|vitamin|étrend-kieg|higiénia|szépség|baba(?!piskóta)|popsi|fültisztító|vatta|szájvíz"),
+    ("drog", r"fogkr|fogkef|sampon|tusf|tusol|dezod|szappan|arckrém|kézkrém|testkrém|bőrápol|nappali krém|éjszakai krém|szemkörny|testápol|borotv|pelenk|törlőkend|betét|tampon|zsebkend|kozmet|smink|rúzs|hajfest|parfüm|vitamin|étrend-kieg|higiénia|szépség|baba(?!piskóta)|popsi|fültisztító|vatta|szájvíz"),
     ("vegy", r"mosó|mosog|öblít|tisztít|wc|fertőtl|folt|vanish|persil|ariel|finish|somat|bref|domestos|toalettpapír|papírtörlő|kéztörlő|szalvéta|sütőpapír|alufólia|fólia|szemeteszsák|szivacs|gyertya|háztartás|zacskó|tabletta.*mosogat"),
     ("egyeb", r"kutya|macska|állateledel|whiskas|felix|pedigree|friskies|kisállat|madáreleség"),
     ("ital", r"\bsör\b|sörök|bor\b|borok|pezsgő|vodka|whisk|gin\b|rum\b|likőr|pálinka|unicum|üdítő|ásványvíz|víz\b|gyümölcslé|\blé\b|nektár|szörp|kávé|kapszula.*kávé|tea\b|teák|energiaital|ital|cola|tonic|kombucha"),
@@ -92,6 +92,16 @@ def item(store, name, qty, price, old=None, cat=None, unit="", cond="", vf=None,
             **({"up": up} if up else {})}
 
 status = {}
+skipped = {}
+aldi_cats = {}
+ALDI_NONFOOD = re.compile(r"(?i)textil|ruház|cipő|csizma|játék|barkács|kert|otthon|lakás|műszak|elektron|sport|autó|bútor|dekor|fürdőszoba|szabadidő|utazás|iroda|ajándék(?!.*élelm)|gyerekek részére|karácsonyi dísz")
+
+def clean_up(t):
+    if not t: return None
+    t = str(t).replace("\u00a0", " ")
+    m = re.match(r"\s*([\d\s]+)(?:,(\d+))?\s*Ft\s*/\s*1?\s*(\w+)", t)
+    if not m: return t
+    return f"{int(re.sub(r'[^0-9]', '', m.group(1)))} Ft/{m.group(3).lower()}"
 def run(name, fn):
     t0 = time.time()
     try:
@@ -116,6 +126,9 @@ def lidl():
         if first is None: first = items[:3]; dbg("lidl_sample", first)
         for it in items:
             d = ((it.get("gridbox") or {}).get("data")) or {}
+            if d.get("category") and d.get("category") not in ("Food", "Drogerie", "Drugstore", "Near Food", "Non-Food Drogerie"):
+                skipped["lidl:" + str(d.get("category"))] = skipped.get("lidl:" + str(d.get("category")), 0) + 1
+                continue
             pid = d.get("productId") or d.get("erpNumber") or d.get("fullTitle")
             if pid in seen: continue
             seen.add(pid)
@@ -134,11 +147,20 @@ def lidl():
                 if b.get("validFrom"): vf = dt.datetime.fromtimestamp(b["validFrom"], TZ).date().isoformat()
                 if b.get("validUntil"): vt = dt.datetime.fromtimestamp(b["validUntil"], TZ).date().isoformat()
             qty = ((pr.get("packaging") or {}).get("text")) or ""
+            for k_, attr in (("vf", "storeStartDate"), ("vt", "storeEndDate")):
+                v_ = d.get(attr)
+                if v_ and not locals()[k_]:
+                    try:
+                        val = dt.datetime.fromtimestamp(int(v_), TZ).date().isoformat() if str(v_).isdigit() else str(v_)[:10]
+                        if k_ == "vf": vf = val
+                        else: vt = val
+                    except Exception: pass
             title = d.get("fullTitle") or d.get("title") or ""
             brand = (d.get("brand") or {}).get("name") if isinstance(d.get("brand"), dict) else ""
             name = title if not brand or brand.lower() in title.lower() else f"{brand} {title}"
             unit = ""
-            if qty and re.fullmatch(r"(?i)\s*(1\s*)?kg\s*", qty): unit, qty = "/kg", ""
+            if qty and re.fullmatch(r"(?i)\s*/?\s*(1\s*)?(kg|db|csomag|fürt|tálca)\s*", qty):
+                unit, qty = "/" + re.sub(r"[^a-záéíóöőúüű]", "", qty.lower()), ""
             base = ((pr.get("basePrice") or {}).get("text")) or ""
             x = item("lidl", name, qty, price, old, unit=unit, cond=", ".join(cond), vf=vf, vt=vt, src="lidl.hu",
                      up=base or None)
@@ -169,6 +191,10 @@ def aldi():
                 price = (p.get("amountRelevant") or p.get("amount") or 0) / 100
                 old = ft_from_text(p.get("wasPriceDisplay"))
                 cat = ((d.get("categories") or [{}])[0]).get("name", "")
+                aldi_cats[cat] = aldi_cats.get(cat, 0) + 1
+                if ALDI_NONFOOD.search(cat or "") or (not cat and ALDI_NONFOOD.search(d.get("name") or "")):
+                    skipped["aldi:" + cat] = skipped.get("aldi:" + cat, 0) + 1
+                    continue
                 name = d.get("name") or ""
                 brand = d.get("brandName") or ""
                 if brand and brand.lower() not in name.lower() and len(brand) < 30: name = f"{brand.title()} {name}"
@@ -178,7 +204,7 @@ def aldi():
                 if p.get("bottleDeposit"): cond.append(f"+{int(p['bottleDeposit']/100)} Ft betétdíj")
                 vt = (k + dt.timedelta(days=6 if k.weekday() == 3 else 5)).isoformat()
                 x = item("aldi", name, qty, price, old, cat=guess_cat(name, cat), cond=", ".join(cond),
-                         vf=k.isoformat(), vt=vt, src="aldi.hu", up=p.get("comparisonDisplay"))
+                         vf=k.isoformat(), vt=vt, src="aldi.hu", up=clean_up(p.get("comparisonDisplay")))
                 if x: out.append(x)
             off += len(data)
             if not data or off >= total: break
@@ -201,15 +227,20 @@ def penny():
             for d in res:
                 if d.get("sku") in seen: continue
                 seen.add(d.get("sku"))
+                if re.search(r"(?i)non-?food|textil|ruház|játék|barkács|kert", d.get("category") or ""):
+                    skipped["penny:" + str(d.get("category"))] = skipped.get("penny:" + str(d.get("category")), 0) + 1
+                    continue
                 pr = d.get("price") or {}
                 reg = (pr.get("regular") or {}).get("value")
                 loy = (pr.get("loyalty") or {}).get("value")
                 if not reg: continue
                 price, old, cond = reg / 100, None, []
                 tags = (pr.get("regular") or {}).get("tags") or []
-                for key in ("crossed", "strikePrice", "previousPrice", "oldPrice"):
-                    if (pr.get(key) or {}) and isinstance(pr.get(key), dict) and pr[key].get("value"):
-                        old = pr[key]["value"] / 100
+                if isinstance(pr.get("crossed"), (int, float)) and pr["crossed"]:
+                    old = pr["crossed"] / 100
+                psq = (pr.get("loyalty") if loy and loy < reg else pr.get("regular") or {}) or {}
+                bu = (pr.get("baseUnitShort") or "").lower().replace("lt", "l")
+                up = f"{round(psq['perStandardizedQuantity']/100)} Ft/{bu}" if psq.get("perStandardizedQuantity") and bu and bu != "db" else None
                 if loy and loy < reg:
                     old = old or price; price = loy / 100; cond.append("PENNY Kártyával")
                 amount = d.get("amount") or ""
@@ -217,7 +248,7 @@ def penny():
                 vf, vt = pr.get("validityStart"), pr.get("validityEnd")
                 name = (d.get("name") or "").title() if (d.get("name") or "").isupper() else d.get("name")
                 x = item("penny", name, qty, price, old, cat=guess_cat(name, d.get("category", "")), cond=", ".join(cond),
-                         vf=vf, vt=vt, src="penny.hu")
+                         vf=vf, vt=vt, src="penny.hu", up=up)
                 if x: out.append(x)
             page += 1
             if not res or page * 100 >= (j.get("total") or 0) or page > 30: break
@@ -329,7 +360,7 @@ def main():
     per = {}
     for i in keep: per[i["s"]] = per.get(i["s"], 0) + 1
     meta = {"generated": NOW.isoformat(timespec="minutes"), "today": TODAY.isoformat(), "count": len(keep),
-            "perStore": per, "links": links, "status": status}
+            "perStore": per, "links": links, "status": status, "skipped": skipped, "aldiCats": aldi_cats}
     with open(os.path.join(OUT, "data.json"), "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "items": keep}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(OUT, "status.json"), "w", encoding="utf-8") as f:
