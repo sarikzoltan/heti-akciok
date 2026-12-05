@@ -26,7 +26,12 @@ jobs:
         run: python ${{ github.event.inputs.script }} ${{ github.event.inputs.urls }} > probe.txt 2>&1 || echo "EXIT $?" >> probe.txt; tail -50 probe.txt
       - name: eredmeny-mentese
         if: always()
+        env:
+          TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/o && cp probe.txt /tmp/o/ 2>/dev/null; cp -r out /tmp/o/ 2>/dev/null; cp site/data.json site/status.json /tmp/o/ 2>/dev/null || true
-          git config user.name probe-bot; git config user.email probe-bot@users.noreply.github.com
-          git checkout --orphan probe-out && git rm -rqf . && cp -r /tmp/o/. . && git add -A && git commit -qm "probe ${{ github.run_id }}" && git push -f origin probe-out
+          mkdir -p /tmp/o
+          cp probe.txt /tmp/o/ || true
+          [ -d out ] && cp -r out /tmp/o/ || true
+          cp site/data.json site/status.json /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q -b probe-out && git add -A && git -c user.name=probe-bot -c user.email=probe-bot@users.noreply.github.com commit -qm "probe ${{ github.run_id }}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" probe-out
