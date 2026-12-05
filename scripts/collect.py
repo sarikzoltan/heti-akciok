@@ -255,6 +255,64 @@ def penny():
             time.sleep(0.3)
     return out
 
+# ---------- METRO ----------
+# Az ár a bruttó (ÁFA-s) akciós ár; mellé kiírjuk a nettót. A régi ár a nem akciós nettó polci ár ÁFÁ-val.
+METRO_KEEP = re.compile(r"(?i)^élelmiszer|^ital|tisztít|higién|drog|kozmet|testápol|szépség|papír|mosó|mosogat|háztartási vegyi|vegyi|állateledel|baba")
+metro_cats = {}
+def metro():
+    out, seen = [], set()
+    base = "https://termekek.metro.hu"
+    q = {"storeId": "00010", "language": "hu-HU", "country": "HU", "rows": 40, "onlySearchable": "true", "query": "*", "filter": "promotion:true"}
+    page, pages = 1, 1
+    while page <= pages and page <= 120:
+        r = get(base + "/searchdiscover/articlesearch/search", params={**q, "page": page})
+        r.raise_for_status(); j = r.json()
+        pages = j.get("totalPages") or 1
+        ids = sorted({x[:-4] for x in (j.get("resultIds") or [])})
+        for k in range(0, len(ids), 40):
+            rb = get(base + "/evaluate.article.v1/betty-articles", params={"ids": ",".join(ids[k:k+40]), "country": "HU", "locale": "hu-HU", "storeIds": "00010", "details": "true"})
+            if rb.status_code != 200: continue
+            for aid, a in (rb.json().get("result") or {}).items():
+                for vk, v in (a.get("variants") or {}).items():
+                    for bk, b in (v.get("bundles") or {}).items():
+                        key = f"{aid}{vk}{bk}"
+                        if key in seen: continue
+                        seen.add(key)
+                        cpath = ((b.get("categories") or [{}])[0]).get("name", "") or ""
+                        top = cpath.split(" / ")[0]
+                        metro_cats[top] = metro_cats.get(top, 0) + 1
+                        if not METRO_KEEP.search(cpath):
+                            skipped["metro:" + top] = skipped.get("metro:" + top, 0) + 1
+                            continue
+                        stv = list((b.get("stores") or {}).values())
+                        if not stv: continue
+                        spi = stv[0].get("sellingPriceInfo") or {}
+                        labels = spi.get("promotionLabels") or {}
+                        if not labels: continue
+                        gross, net, shelf = spi.get("grossPrice"), spi.get("netPrice"), spi.get("shelfPrice")
+                        vat = spi.get("vatPercent") or 0.27
+                        if not gross: continue
+                        old = shelf * (1 + vat) if shelf and net and shelf > net * 1.005 else None
+                        pr = next(iter(labels.values()))
+                        def d_(x):
+                            try: return dt.datetime.fromisoformat(x.replace("Z", "+00:00")).astimezone(TZ).date().isoformat()
+                            except Exception: return None
+                        vf, vt = d_(pr.get("start", "")), d_(pr.get("end", ""))
+                        name = b.get("description") or ""
+                        cont, cu = b.get("basePriceContent"), (b.get("basePriceContentMeasureUnit") or "").upper()
+                        up = None
+                        try:
+                            c = float(cont)
+                            if c > 0 and cu in ("KG", "L"): up = f"{round(gross / c)} Ft/{cu.lower()}"
+                        except Exception: pass
+                        cond = f"nettó {round(net):,} Ft".replace(",", " ") if net else ""
+                        if b.get("isBuyMorePayLessArticle"): cond += ", több darabnál olcsóbb"
+                        x = item("metro", name, "", gross, old, cat=guess_cat(name, cpath), cond=cond, vf=vf, vt=vt, src="metro.hu", up=up)
+                        if x: out.append(x)
+            time.sleep(0.3)
+        page += 1
+    return out
+
 # ---------- GVH Árfigyelő ----------
 CHAIN = {"aldi": "aldi", "auchan": "auchan", "lidl": "lidl", "penny": "penny", "spar": "spar", "tesco": "tesco",
          "dm": "dm", "müller": "muller", "mueller": "muller", "rossmann": "ross"}
@@ -326,7 +384,7 @@ def flyer_links():
     links.setdefault("tesco", "https://www.tesco.hu/akciok/katalogusok")
     links.setdefault("auchan", "https://auchan.hu/katalogusok")
     links.update({"lidl": "https://www.lidl.hu/c/szorolap/s10013623", "aldi": "https://www.aldi.hu/ajanlatok",
-                  "penny": "https://www.penny.hu/ajanlatok", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu",
+                  "penny": "https://www.penny.hu/ajanlatok", "metro": "https://www.metro.hu/ajanlataink/katalogusok", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu",
                   "muller": "https://www.mueller.hu"})
     return links
 
@@ -340,6 +398,7 @@ def main():
     own["lidl"] = run("lidl", lidl)
     own["aldi"] = run("aldi", aldi)
     own["penny"] = run("penny", penny)
+    own["metro"] = run("metro", metro)
     arf = run("arfigyelo", arfigyelo)
     items = []
     for v in own.values(): items += v
@@ -360,7 +419,7 @@ def main():
     per = {}
     for i in keep: per[i["s"]] = per.get(i["s"], 0) + 1
     meta = {"generated": NOW.isoformat(timespec="minutes"), "today": TODAY.isoformat(), "count": len(keep),
-            "perStore": per, "links": links, "status": status, "skipped": skipped, "aldiCats": aldi_cats}
+            "perStore": per, "links": links, "status": status, "skipped": skipped, "aldiCats": aldi_cats, "metroCats": metro_cats}
     with open(os.path.join(OUT, "data.json"), "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "items": keep}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(OUT, "status.json"), "w", encoding="utf-8") as f:

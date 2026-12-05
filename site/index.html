@@ -218,7 +218,7 @@ footer ul{padding-left:18px;columns:2 260px}
 </section>
 <footer class="band">
   <div class="wrap">
-    <p><b>Az árak tájékoztató jellegűek.</b> Az oldal minden reggel 6:00-ra frissül, automatikusan. Az ajánlatok forrása a Lidl, az Aldi és a Penny saját weboldala (a heti ajánlat teljes listája), valamint a Gazdasági Versenyhivatal hivatalos <a href="https://arfigyelo.gvh.hu">Árfigyelője</a>, ahová a láncok naponta jelentik az árakat és az akciókat (Spar, Tesco, Auchan, Rossmann, dm, Müller, valamint kiegészítésként a többi lánc). Készlet erejéig, háztartási mennyiségben; áruházanként eltérhet. Vásárlás előtt érdemes a lánc saját újságjában is megnézni.</p>
+    <p><b>Az árak tájékoztató jellegűek.</b> Az oldal minden reggel 6:00-ra frissül, automatikusan. Az ajánlatok forrása a Lidl, az Aldi, a Penny és a METRO saját weboldala (a heti ajánlat, illetve a promóciók teljes listája; a METRO-nál a bruttó ár), valamint a Gazdasági Versenyhivatal hivatalos <a href="https://arfigyelo.gvh.hu">Árfigyelője</a>, ahová a láncok naponta jelentik az árakat és az akciókat (Spar, Tesco, Auchan, Rossmann, dm, Müller, valamint kiegészítésként a többi lánc). Készlet erejéig, háztartási mennyiségben; áruházanként eltérhet. Vásárlás előtt érdemes a lánc saját újságjában is megnézni.</p>
     <p><a href="https://github.com/sarikzoltan/heti-akciok">Forráskód és frissítési napló a GitHubon</a></p>
   </div>
 </footer>
@@ -228,12 +228,13 @@ const S={
  lidl:{n:'Lidl',bg:'#0050aa',fg:'#ffe500',src:'lidl.hu, a heti ajánlat teljes listája'},
  aldi:{n:'Aldi',bg:'#1c2d6b',fg:'#ff8a00',src:'aldi.hu, a csütörtöki és hétfői ajánlat teljes listája'},
  penny:{n:'Penny',bg:'#cd1719',fg:'#fff',src:'penny.hu, a heti ajánlat teljes listája'},
+ metro:{n:'METRO',bg:'#002d72',fg:'#ffed00',src:'termekek.metro.hu, az összes promóciós élelmiszer, vegyi áru és drogéria (budaörsi áruház árai). Az ár a bruttó, ÁFA-s ár, a nettót mellé írjuk. METRO-kártya kell a vásárláshoz'},
  spar:{n:'Spar',bg:'#00843d',fg:'#fff',src:'GVH Árfigyelő: a Spar által akciósként jelentett termékek'},
  tesco:{n:'Tesco',bg:'#fff',fg:'#00539f',bd:'#00539f',src:'GVH Árfigyelő: a Tesco által akciósként jelentett termékek'},
  auchan:{n:'Auchan',bg:'#e2001a',fg:'#fff',src:'GVH Árfigyelő: az Auchan által akciósként jelentett termékek'},
  ross:{n:'Rossmann',bg:'#c3002f',fg:'#fff',src:'GVH Árfigyelő: a Rossmann által akciósként jelentett termékek'},
  dm:{n:'dm',bg:'#fff',fg:'#d4007a',bd:'#d4007a',src:'GVH Árfigyelő (a dm ritkán akcióz: négy hónapos árgarancia)'},
- muller:{n:'Müller',bg:'#f07d00',fg:'#fff',src:'GVH Árfigyelő: a Müller által akciósként jelentett termékek'}
+ muller:{n:'Müller',bg:'#f07d00',fg:'#fff',src:'GVH Árfigyelő: a Müller által akciósként jelentett termékek. A Müller saját újságja (főleg márkaszintű százalékos kedvezmények) a linken lapozható'}
 };
 const C={zold:'Zöldség, gyümölcs',hus:'Hús, hal, felvágott',tej:'Tej, tojás, sajt',alap:'Alapélelmiszer, pékáru',fagy:'Készétel, fagyasztott',edes:'Édesség, nasi',ital:'Ital, kávé',vegy:'Háztartás, vegyi áru',drog:'Drogéria, baba',egyeb:'Állateledel'};
 const $=id=>document.getElementById(id);
