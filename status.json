@@ -1,0 +1,94 @@
+{
+ "generated": "2026-12-05T18:52+01:00",
+ "today": "2026-12-05",
+ "count": 5292,
+ "perStore": {
+  "lidl": 335,
+  "aldi": 224,
+  "penny": 889,
+  "metro": 1885,
+  "dm": 109,
+  "tesco": 328,
+  "auchan": 730,
+  "spar": 115,
+  "ross": 677
+ },
+ "links": {
+  "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-03/1",
+  "spar": "https://www.spar.hu/ajanlatok",
+  "auchan": "https://auchan.hu/katalogusok",
+  "lidl": "https://www.lidl.hu/c/szorolap/s10013623",
+  "aldi": "https://www.aldi.hu/ajanlatok",
+  "penny": "https://www.penny.hu/ajanlatok",
+  "metro": "https://www.metro.hu/ajanlataink/katalogusok",
+  "ross": "https://www.rossmann.hu",
+  "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
+  "muller": "https://www.mueller.hu"
+ },
+ "status": {
+  "lidl": {
+   "ok": true,
+   "count": 329,
+   "sec": 6.0
+  },
+  "aldi": {
+   "ok": true,
+   "count": 224,
+   "sec": 9.8
+  },
+  "penny": {
+   "ok": true,
+   "count": 867,
+   "sec": 9.4
+  },
+  "metro": {
+   "ok": true,
+   "count": 1885,
+   "sec": 49.5
+  },
+  "dm": {
+   "ok": true,
+   "count": 109,
+   "sec": 2.3
+  },
+  "arfigyelo": {
+   "ok": true,
+   "count": 1890,
+   "sec": 246.6
+  }
+ },
+ "skipped": {
+  "lidl:P+F": 7,
+  "aldi:Kényelem és divat": 12,
+  "aldi:Otthon és a kertben": 33,
+  "aldi:Szabadidő": 15,
+  "aldi:Elektronika": 1,
+  "penny:Non-Food": 59,
+  "metro:Nem élelmiszer": 502,
+  "metro:": 102
+ },
+ "aldiCats": {
+  "Nassolnivalók": 29,
+  "Alapvető élelmiszerek": 72,
+  "Alkoholos italok": 12,
+  "Szépség, egészség": 30,
+  "Tejtermék, tojás": 8,
+  "": 3,
+  "Hús, hal, felvágott": 9,
+  "Italok": 22,
+  "Háztartás": 10,
+  "Kényelem és divat": 12,
+  "Otthon és a kertben": 33,
+  "Ünnepek": 22,
+  "Fagyasztott élelmiszer": 6,
+  "Pékáru": 1,
+  "Szabadidő": 15,
+  "Elektronika": 1
+ },
+ "metroCats": {
+  "Élelmiszer": 1569,
+  "Nem élelmiszer": 832,
+  "": 102
+ },
+ "items": null
+}
