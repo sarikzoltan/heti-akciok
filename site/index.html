@@ -98,6 +98,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 1
   <div class="wrap">
     <div class="row">
       <input id="q" type="search" placeholder="Keresés: tej, csirke, mosókapszula…" aria-label="Keresés">
+      <button class="chip" id="watch" type="button" title="E-mailt kapsz, ha a keresett termék valahol akciós lesz">🔔 Figyelés</button>
       <select id="sort" aria-label="Rendezés">
         <option value="pct">Legnagyobb kedvezmény</option>
         <option value="p">Legolcsóbb elöl</option>
@@ -327,6 +328,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  const k=ds.rm||ds.inc||ds.dec;if(!k)return;
  if(ds.rm)delete list[k];if(ds.inc)list[k]=Math.min(99,(list[k]||0)+1);if(ds.dec){list[k]-=1;if(list[k]<1)delete list[k]}
  save();grid();lst()});
+$('watch').onclick=()=>{const t=st.q.trim();const body='max ár: \nboltok: \nkizár: \n\nA fenti sorok kitöltése nem kötelező (pl. max ár: 3000, boltok: lidl, aldi, kizár: kapszula). A cím a keresett szó, szókezdetre keres. Az új akciós találatokat minden reggel ide írom be hozzászólásként, és a GitHub e-mailt küld róluk. A figyelés leállításához zárd le ezt az issue-t.';
+ window.open('https://github.com/sarikzoltan/heti-akciok/issues/new?title='+encodeURIComponent('Figyelés: '+t)+'&body='+encodeURIComponent(body),'_blank','noopener')};
 $('clr').onclick=()=>{list={};save();grid();lst()};
 $('fab').onclick=()=>document.querySelector('.list').scrollIntoView({block:'start'});
 $('copy').onclick=async()=>{const a=Object.keys(list).map(k=>IDX.get(k)).filter(Boolean);if(!a.length)return;const by={};a.forEach(d=>(by[S[d.s]?.n||d.s]=by[S[d.s]?.n||d.s]||[]).push(d));
@@ -343,6 +346,7 @@ fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);ret
  const g=META.generated?new Date(META.generated):null;const cur=D.filter(d=>!d.next).length;
  $('upd').textContent=(g?`Frissítve: ${g.toLocaleString('hu-HU',{timeZone:'Europe/Budapest',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}. `:'')+`${cur.toLocaleString('hu-HU')} aktuális ajánlat, ${Object.keys(S).filter(k=>D.some(d=>d.s===k)).length} lánc. Minden reggel 6:00-ra frissül.`;
  const today=new Date();if(today<=new Date('2026-12-14'))$('note').hidden=false;
+ const hq=(location.hash.match(/^#q=(.*)$/)||[])[1];if(hq){try{st.q=decodeURIComponent(hq)}catch(e){st.q=hq}$('q').value=st.q}
  rail();cmp();info();all();
 }).catch(err=>{$('grid').innerHTML=`<div class="empty">Az ajánlatok most nem tölthetők be (${esc(err.message)}). Próbáld újra pár perc múlva.</div>`;$('upd').textContent='Az adatok nem tölthetők be.'});
 }
