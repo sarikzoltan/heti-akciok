@@ -10,6 +10,8 @@ on:
         description: "Futtatandó szkript"
         required: false
         default: "scripts/probe.py"
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -20,10 +22,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -q pdfplumber requests beautifulsoup4 lxml
       - run: python ${{ github.event.inputs.script }} ${{ github.event.inputs.urls }} | tee probe.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: probe
-          path: |
-            probe.txt
-            out/
-          if-no-files-found: ignore
+      - name: eredmeny-mentese
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp probe.txt /tmp/o/ 2>/dev/null; cp -r out /tmp/o/ 2>/dev/null || true
+          git config user.name probe-bot; git config user.email probe-bot@users.noreply.github.com
+          git checkout --orphan probe-out && git rm -rqf . && cp -r /tmp/o/. . && git add -A && git commit -qm "probe ${{ github.run_id }}" && git push -f origin probe-out
