@@ -17,9 +17,8 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
     steps:
       - name: gate
         id: gate
@@ -57,6 +56,13 @@ jobs:
         if: steps.gate.outputs.go == 'true'
         with:
           path: site
+  deploy:
+    needs: collect
+    if: needs.collect.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: steps.gate.outputs.go == 'true'
         uses: actions/deploy-pages@v4
