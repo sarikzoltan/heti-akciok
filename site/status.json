@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-05T19:29+01:00",
+ "generated": "2026-12-05T19:43+01:00",
  "today": "2026-12-05",
- "count": 5464,
+ "count": 4696,
  "perStore": {
   "prima": 172,
   "lidl": 335,
   "aldi": 224,
-  "penny": 889,
-  "metro": 1885,
+  "penny": 118,
+  "metro": 1888,
   "dm": 109,
   "tesco": 328,
   "auchan": 730,
@@ -15,8 +15,8 @@
   "ross": 677
  },
  "links": {
-  "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-03/1",
   "spar": "https://www.spar.hu/ajanlatok",
+  "tesco": "https://www.tesco.hu/akciok/katalogusok",
   "auchan": "https://auchan.hu/katalogusok",
   "lidl": "https://www.lidl.hu/c/szorolap/s10013623",
   "aldi": "https://www.aldi.hu/ajanlatok",
@@ -31,27 +31,28 @@
   "lidl": {
    "ok": true,
    "count": 329,
-   "sec": 5.1
+   "sec": 4.4
   },
   "aldi": {
    "ok": true,
    "count": 224,
-   "sec": 12.2
+   "sec": 10.2
   },
   "penny": {
    "ok": true,
-   "count": 867,
-   "sec": 11.5
+   "count": 90,
+   "sec": 1.9,
+   "partial": "HTTP 403"
   },
   "metro": {
    "ok": true,
-   "count": 1885,
-   "sec": 57.5
+   "count": 1888,
+   "sec": 49.7
   },
   "dm": {
    "ok": true,
    "count": 109,
-   "sec": 2.1
+   "sec": 1.8
   },
   "prima": {
    "ok": true,
@@ -63,7 +64,7 @@
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 310.7
+   "sec": 245.2
   }
  },
  "skipped": {
@@ -72,8 +73,8 @@
   "aldi:Otthon és a kertben": 33,
   "aldi:Szabadidő": 15,
   "aldi:Elektronika": 1,
-  "penny:Non-Food": 59,
-  "metro:Nem élelmiszer": 502,
+  "penny:Non-Food": 10,
+  "metro:Nem élelmiszer": 504,
   "metro:": 102
  },
  "aldiCats": {
@@ -95,8 +96,8 @@
   "Elektronika": 1
  },
  "metroCats": {
-  "Élelmiszer": 1569,
-  "Nem élelmiszer": 832,
+  "Élelmiszer": 1572,
+  "Nem élelmiszer": 834,
   "": 102
  },
  "items": null
