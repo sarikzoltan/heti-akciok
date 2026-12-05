@@ -1,11 +1,12 @@
 {
- "generated": "2026-12-05T10:35+01:00",
+ "generated": "2026-12-05T11:10+01:00",
  "today": "2026-12-05",
- "count": 3298,
+ "count": 5251,
  "perStore": {
   "lidl": 335,
   "aldi": 224,
   "penny": 889,
+  "metro": 1953,
   "tesco": 328,
   "auchan": 730,
   "spar": 115,
@@ -18,6 +19,7 @@
   "lidl": "https://www.lidl.hu/c/szorolap/s10013623",
   "aldi": "https://www.aldi.hu/ajanlatok",
   "penny": "https://www.penny.hu/ajanlatok",
+  "metro": "https://www.metro.hu/ajanlataink/katalogusok",
   "ross": "https://www.rossmann.hu",
   "dm": "https://www.dm.hu",
   "muller": "https://www.mueller.hu"
@@ -26,22 +28,27 @@
   "lidl": {
    "ok": true,
    "count": 329,
-   "sec": 5.5
+   "sec": 6.4
   },
   "aldi": {
    "ok": true,
    "count": 224,
-   "sec": 12.2
+   "sec": 10.9
   },
   "penny": {
    "ok": true,
    "count": 867,
-   "sec": 9.0
+   "sec": 8.3
+  },
+  "metro": {
+   "ok": true,
+   "count": 1953,
+   "sec": 57.1
   },
   "arfigyelo": {
    "ok": true,
    "count": 1890,
-   "sec": 354.2
+   "sec": 295.7
   }
  },
  "skipped": {
@@ -50,7 +57,9 @@
   "aldi:Otthon és a kertben": 33,
   "aldi:Szabadidő": 15,
   "aldi:Elektronika": 1,
-  "penny:Non-Food": 59
+  "penny:Non-Food": 59,
+  "metro:Nem élelmiszer": 511,
+  "metro:": 102
  },
  "aldiCats": {
   "Nassolnivalók": 29,
@@ -69,6 +78,11 @@
   "Pékáru": 1,
   "Szabadidő": 15,
   "Elektronika": 1
+ },
+ "metroCats": {
+  "Élelmiszer": 1637,
+  "Nem élelmiszer": 842,
+  "": 102
  },
  "items": null
 }
