@@ -39,16 +39,18 @@ h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacin
 .big span{font-size:14px;font-weight:500}
 .note{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;background:#141414;color:#fff7cf;border-radius:10px;padding:10px 14px;font-size:14px}
 .note b{color:#ffd400}
+.upd{margin:6px 0 0;font-size:14px;color:#3d3b33}
 @media(max-width:600px){.top .wrap{grid-template-columns:1fr}.big{text-align:left}}
 </style>
 <header class="top band">
   <div class="wrap">
     <div>
       <h1>Heti akciók egy helyen</h1>
-      <p class="sub">49. hét, <b>2026. december 3. (csütörtök) – 9. (szerda)</b>. Alapélelmiszer, tej, hús, zöldség, vegyi áru és drogéria hét lánc újságjából, egy szűrhető listában.</p>
+      <p class="sub" id="sub">Élelmiszer, tej, hús, zöldség, vegyi áru és drogéria: a nagy láncok összes heti akciója egy szűrhető listában.</p>
+      <p class="upd" id="upd">Adatok betöltése…</p>
     </div>
     <div class="big" id="bigdeal"></div>
-    <div class="note"><b>Hétfő, dec. 8.</b><span>Megszűnik az árrésstop. A Lidl jelezte, hogy 200+ alapterméket (hús, tej, tojás, liszt, olaj, cukor) a dec. 7-i áron hagy; a Penny szerint a heti akciók maradnak. Másutt érdemes a polcárat is megnézni.</span></div>
+    <div class="note" id="note" hidden><b>Dec. 8.</b><span>Megszűnt az árrésstop. A Lidl jelezte, hogy 200+ alapterméket a dec. 7-i áron hagy, a Penny szerint a heti akciók maradnak. Másutt érdemes a polcárat is megnézni.</span></div>
   </div>
 </header>
 
@@ -100,9 +102,12 @@ select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 1
         <option value="pct">Legnagyobb kedvezmény</option>
         <option value="p">Legolcsóbb elöl</option>
         <option value="sv">Legtöbb megtakarítás (Ft)</option>
+        <option value="up">Legolcsóbb egységár</option>
         <option value="n">Név szerint</option>
       </select>
       <label class="sw"><input type="checkbox" id="nocard"> Kártya / app nélkül</label>
+      <label class="sw"><input type="checkbox" id="onlyold"> Csak áthúzott árral</label>
+      <label class="sw"><input type="checkbox" id="nxt"> Következő heti is</label>
     </div>
     <div class="row" id="stores"></div>
     <div class="row cats" id="cats"></div>
@@ -127,6 +132,11 @@ select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 1
 .add{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-size:22px;line-height:1;flex:none}
 .add[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cnt{margin:0 0 12px;color:var(--soft);font-size:14px}
+.more{display:block;margin:16px auto 0;height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer}
+.card .vd{font-size:12.5px;color:var(--soft)}
+.card .vd.nx{color:var(--red);font-weight:700}
+.sc .lk{display:inline-block;margin-top:8px;font-weight:700;color:var(--ink)}
+.sc .er{color:var(--red)}
 .empty{padding:40px 16px;text-align:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--soft)}
 @media(max-width:900px){.main .wrap{grid-template-columns:1fr}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.pb .now{font-size:28px}}
@@ -154,7 +164,8 @@ select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 1
   <div class="wrap">
     <div>
       <p class="cnt" id="cnt"></p>
-      <div class="grid" id="grid"></div>
+      <div class="grid" id="grid"><div class="empty">Ajánlatok betöltése…</div></div>
+      <button class="more" id="more" hidden></button>
     </div>
     <aside class="list" aria-labelledby="lh">
       <h2 id="lh">Bevásárlólista</h2>
@@ -194,324 +205,144 @@ footer ul{padding-left:18px;columns:2 260px}
 <section class="cmp band" aria-labelledby="ch">
   <div class="wrap">
     <h2 id="ch">Ugyanaz, több boltban: hol a legolcsóbb?</h2>
-    <p class="lead">Egységárra (kg, liter, tekercs) átszámolva, a piros sáv a legolcsóbb.</p>
+    <p class="lead">Az aktuális akciók közül a láncok legolcsóbb ajánlata, egységárra (kg, liter, darab, tekercs) átszámolva. A piros sáv a legolcsóbb.</p>
     <div class="cg" id="cmp"></div>
   </div>
 </section>
 
 <section class="info band" aria-labelledby="ih">
   <div class="wrap">
-    <h2 id="ih">Láncok, érvényesség, feltételek</h2>
+    <h2 id="ih">Láncok, források, teljes újságok</h2>
     <div class="sg" id="sinfo"></div>
   </div>
 </section>
 <footer class="band">
   <div class="wrap">
-    <p><b>Az árak tájékoztató jellegűek.</b> Az adatokat 2026. december 5-én gyűjtöttem össze a láncok heti újságjainak nyilvános összefoglalóiból; nem teljes újságok, hanem a fontosabb tételek. Készlet erejéig, háztartási mennyiségben, áruházanként eltérhet. Vásárlás előtt nézd meg a lánc saját újságját vagy appját.</p>
-    <ul>
-      <li><a href="https://www.ujsagomat.hu/blog/lidl-akcios-ujsag-kedvezmenyek-attekintese-ettol-12-03/">Lidl 12.03-tól (ujsagomat.hu)</a></li>
-      <li><a href="https://www.ujsagomat.hu/blog/aldi-akcios-ujsag-kedvezmenyek-attekintese-ettol-12-03/">Aldi 12.03-tól, 1. rész</a> és <a href="https://www.ujsagomat.hu/blog/aldi-akcios-ujsag-kedvezmenyek-attekintese-ettol-12-03-2/">2. rész</a></li>
-      <li><a href="https://www.ujsagomat.hu/blog/penny-akcios-ujsag-kedvezmenyek-attekintese-ettol-12-03/">Penny 12.03-tól</a></li>
-      <li><a href="https://www.ujsagomat.hu/blog/auchan-akcios-ujsag-kedvezmenyek-attekintese-ettol-12-03/">Auchan 12.03-tól</a></li>
-      <li><a href="https://akciokozpont.hu/spar-akcios-ujsag-2026-49-het/">Spar 49. hét (akciokozpont.hu)</a>, <a href="https://sokakcio.hu/akcios-ujsag/spar-akcios-ujsag-2026-12-03-2026-12-09">sokakcio.hu</a></li>
-      <li><a href="https://akciokozpont.hu/tesco-szupermarket-akcios-ujsag-2026-49-het/">Tesco szupermarket</a> és <a href="https://akciokozpont.hu/tesco-hipermarket-akcios-ujsag-2026-49-het/">hipermarket</a> 49. hét</li>
-      <li><a href="https://minden-akcio.hu/rossmann-akcios-ujsagok">Rossmann 11.30–12.11. (minden-akcio.hu)</a></li>
-      <li><a href="https://www.penzcentrum.hu/vasarlas/20261203/oriasi-mikulascsoki-akciot-robbantott-a-lidl-penny-tesco-ilyen-csak-egyszer-van-az-evben-1210118">Mikulás-édességek (Pénzcentrum, 12.03.)</a></li>
-      <li><a href="https://kiszamoloblog.substack.com/p/napi-hirosszefoglalo-2026-december">Lidl: 200+ termék a dec. 7-i áron (Kiszámoló)</a></li>
-      <li><a href="https://444.hu/2026/12/01/december-8-an-szunik-meg-az-arresstop">Árrésstop vége dec. 8. (444)</a>, <a href="https://kertvar.hu/arresstop-vege-penny-arak-december-8/">Penny (KertVár)</a></li>
-    </ul>
+    <p><b>Az árak tájékoztató jellegűek.</b> Az oldal minden reggel 6:00-ra frissül, automatikusan. Az ajánlatok forrása a Lidl, az Aldi és a Penny saját weboldala (a heti ajánlat teljes listája), valamint a Gazdasági Versenyhivatal hivatalos <a href="https://arfigyelo.gvh.hu">Árfigyelője</a>, ahová a láncok naponta jelentik az árakat és az akciókat (Spar, Tesco, Auchan, Rossmann, dm, Müller, valamint kiegészítésként a többi lánc). Készlet erejéig, háztartási mennyiségben; áruházanként eltérhet. Vásárlás előtt érdemes a lánc saját újságjában is megnézni.</p>
+    <p><a href="https://github.com/sarikzoltan/heti-akciok">Forráskód és frissítési napló a GitHubon</a></p>
   </div>
 </footer>
-
 <script>
 {
 const S={
- lidl:{n:'Lidl',bg:'#0050aa',fg:'#ffe500',v:'12.03–12.09.',t:'Árrésstop után 200+ alaptermék marad a dec. 7-i áron. Lidl Plus kuponok az appban.'},
- aldi:{n:'Aldi',bg:'#1c2d6b',fg:'#ff8a00',v:'12.03–12.09.',t:'A Mikulás-édességek csak 12.03–12.06. között. Papír újság nincs, online és appban lapozható.'},
- penny:{n:'Penny',bg:'#cd1719',fg:'#fff',v:'12.03–12.09.',t:'Erős vegyi áru és ital hét. Néhány ár 2 db-tól érvényes. A heti akciók dec. 8. után is maradnak.'},
- spar:{n:'Spar',bg:'#00843d',fg:'#fff',v:'12.03–12.09.',t:'Több ár csak MySPAR appal. A „hétvégi ár” jelölésű tételeknél nézd meg a pontos napokat az újságban.'},
- tesco:{n:'Tesco',bg:'#fff',fg:'#00539f',bd:'#00539f',v:'12.03–12.09.',t:'Sok ár csak Clubcarddal. A „csak hipermarket” jelölésű tételek a kisebb Tesco-üzletekben nem kaphatók.'},
- auchan:{n:'Auchan',bg:'#e2001a',fg:'#fff',v:'12.03–12.09.',t:'Erős vegyi áru (Persil, Finish, Vanish) és hal (ponty, lazac). Új újság dec. 10-től.'},
- ross:{n:'Rossmann',bg:'#c3002f',fg:'#fff',v:'11.30–12.11.',t:'Kéthetes újság. Az összefoglaló régi árat nem közöl, csak az akciós árat.'}
+ lidl:{n:'Lidl',bg:'#0050aa',fg:'#ffe500',src:'lidl.hu, a heti ajánlat teljes listája'},
+ aldi:{n:'Aldi',bg:'#1c2d6b',fg:'#ff8a00',src:'aldi.hu, a csütörtöki és hétfői ajánlat teljes listája'},
+ penny:{n:'Penny',bg:'#cd1719',fg:'#fff',src:'penny.hu, a heti ajánlat teljes listája'},
+ spar:{n:'Spar',bg:'#00843d',fg:'#fff',src:'GVH Árfigyelő: a Spar által akciósként jelentett termékek'},
+ tesco:{n:'Tesco',bg:'#fff',fg:'#00539f',bd:'#00539f',src:'GVH Árfigyelő: a Tesco által akciósként jelentett termékek'},
+ auchan:{n:'Auchan',bg:'#e2001a',fg:'#fff',src:'GVH Árfigyelő: az Auchan által akciósként jelentett termékek'},
+ ross:{n:'Rossmann',bg:'#c3002f',fg:'#fff',src:'GVH Árfigyelő: a Rossmann által akciósként jelentett termékek'},
+ dm:{n:'dm',bg:'#fff',fg:'#d4007a',bd:'#d4007a',src:'GVH Árfigyelő (a dm ritkán akcióz: négy hónapos árgarancia)'},
+ muller:{n:'Müller',bg:'#f07d00',fg:'#fff',src:'GVH Árfigyelő: a Müller által akciósként jelentett termékek'}
 };
-const C={zold:'Zöldség, gyümölcs',hus:'Hús, hal, felvágott',tej:'Tej, tejtermék, sajt',alap:'Alapélelmiszer, pékáru',fagy:'Készétel, fagyasztott',edes:'Édesség, nasi',ital:'Ital, kávé',vegy:'Háztartás, vegyi áru',drog:'Drogéria, baba',egyeb:'Állateledel'};
-// [bolt, név, kiszerelés, ár, régi ár, kategória, egység, feltétel]
-const R=[
-['lidl','CERES bejgli, diós vagy mákos','',639,1598,'edes'],
-['lidl','DELUXE bejgli, diós vagy mákos','500 g',1299,2598,'edes'],
-['lidl','DAIM mandulatorta','',1699,2699,'edes'],
-['lidl','Durum bagett','150 g',179,279,'alap'],
-['lidl','Happy Day gyümölcslé','1 l',649,999,'ital'],
-['lidl','Mandarin','',389,599,'zold','/kg'],
-['lidl','Pikok prágai sonka','100 g',369,569,'hus'],
-['lidl','Győri Pilóta kakaós keksz','180 g',589,889,'edes'],
-['lidl','Sondey tejcsokis vajas keksz','',529,799,'edes'],
-['lidl','Gyümölcsös töltött fánk','',99,149,'alap'],
-['lidl','Mister Choc kókuszos rúd','',106,159,'edes'],
-['lidl','Moments ostyaszelet','45 g',169,249,'edes'],
-['lidl','Deluxe pisztáciás croissant','98 g',349,499,'alap'],
-['lidl','Kígyóuborka','',399,0,'zold','/db','2 db-tól a második csak 179 Ft'],
-['lidl','Banánfürt','5 db',339,499,'zold'],
-['lidl','Grépfrút','',555,799,'zold','/kg'],
-['lidl','Citrom','',555,799,'zold','/kg'],
-['lidl','Pick téliszalámi','',599,899,'hus'],
-['lidl','Dulano prosciutto crudo','100 g',599,899,'hus'],
-['lidl','Kometa natúr sertéshúsgolyó','360 g',899,1299,'hus'],
-['lidl','Pizzás-sonkás háromszög','',129,185,'alap'],
-['lidl','Kovászos nosztalgia vekni','',279,399,'alap'],
-['lidl','Sole Vita körteital','1 l',299,449,'ital'],
-['lidl','Pilos proteindesszert, csokis-mogyorós','150 g',269,399,'tej'],
-['lidl','Pilos kaukázusi kefir 2,7%','',259,379,'tej'],
-['lidl','Argus cseh sör','',229,329,'ital'],
-['lidl','Floralys toalettpapír, 3 rétegű','10 tekercs',1199,1669,'vegy'],
-['lidl','Toffifee Mikulás-csomag','3 × 125 g',2199,0,'edes'],
-['lidl','Kinder csokoládé','300 g',2699,0,'edes'],
-['lidl','Kinder Meglepetés','20 g',325,0,'edes','','27% kedvezménnyel'],
-['lidl','Roshen cukorka, bonbon (kimérős)','',2990,3990,'edes','/kg'],
-['aldi','Sweet Valley almapüré','710 g',499,999,'alap'],
-['aldi','Avokádó','',299,549,'zold','/db'],
-['aldi','Kovászos cipó','410 g',299,549,'alap'],
-['aldi','Prémium narancs','',666,1199,'zold','/kg'],
-['aldi','Banán','',399,699,'zold','/kg'],
-['aldi','Ananász','',599,999,'zold','/kg'],
-['aldi','Hónapos retek','300 g',299,499,'zold'],
-['aldi','Petrezselyemzöld','200 g',444,699,'zold'],
-['aldi','Érett mangó','',499,749,'zold','/db'],
-['aldi','Palermo paprika','300 g',799,1199,'zold'],
-['aldi','Gomba, többféle','400–500 g',599,899,'zold'],
-['aldi','Arany kiwi','',249,349,'zold','/db'],
-['aldi','Laskagomba','300 g',499,699,'zold'],
-['aldi','Tepertős hatszög','77 g',95,165,'alap'],
-['aldi','Purpur szilvás párna','100 g',139,195,'alap'],
-['aldi','Mákos-mézes párna','100 g',119,179,'alap'],
-['aldi','Cucina spaghetti','500 g',225,325,'alap'],
-['aldi','Le Gusto tésztaszósz','500 g',445,655,'alap'],
-['aldi','Le Gusto ételecet 20%','',299,479,'alap'],
-['aldi','Good Choice szendvicskrém','150 g',499,839,'fagy'],
-['aldi','All Seasons sárga zöldbab, fagyasztott','1 kg',489,789,'fagy'],
-['aldi','Wonnemeyer majonézes saláta','400 g',499,799,'fagy'],
-['aldi','Cucina lasagne','1 kg',1349,1999,'fagy'],
-['aldi',"Pizz'ah Picco Belli minipizza",'12 × 30 g',759,1159,'fagy'],
-['aldi','Szlovén szalámi','100 g',499,799,'hus'],
-['aldi','Milsani panírozott camembert','350 g',949,1499,'tej'],
-['aldi','Finest Bakery gesztenyepüré','250 g',599,849,'edes'],
-['aldi','Twix / Snickers / Mars szelet','70–75 g',349,549,'edes'],
-['aldi','Happy Harvest natúr kesudió','200 g',799,1199,'edes'],
-['aldi','Barissimo Crema & Aroma szemes kávé','1 kg',3199,4699,'ital'],
-['aldi','Good Choice préselt narancslé','1 l',699,999,'ital'],
-['aldi','Aquitas ásványvíz','2 l',85,125,'ital'],
-['aldi','Xixo szénsavas üdítő','0,25 l',139,219,'ital'],
-['aldi','Zaranoff vodka','0,7 l',2499,3799,'ital'],
-['aldi','Power Force sütőpapír','30 ív',299,499,'vegy'],
-['aldi','Blend-a-med fogkrém','125 ml',639,799,'drog'],
-['aldi','Kokett nedves toalettpapír','2 × 50 lap',449,799,'drog'],
-['aldi','Romeo Premium száraz kutyaeledel','1,5 kg',1499,2549,'egyeb'],
-['aldi','Milka Waffelini','',159,0,'edes','','csak 12.03–12.06.'],
-['aldi','Haribo Merry Mixmas gumicukor','500 g',1899,0,'edes','','csak 12.03–12.06.'],
-['aldi','Ferrero Rocher','200 g',2499,0,'edes','','csak 12.03–12.06.'],
-['aldi','Szaloncukor (zselés, rumos, tiramisu)','',2290,0,'edes','/kg','csak 12.03–12.06.'],
-['penny','Citrom, csomagolt','500 g',349,599,'zold'],
-['penny','Mandarin','',549,899,'zold','/kg'],
-['penny','Datolyaszilva','',229,349,'zold','/db'],
-['penny','Piros grapefruit','',599,899,'zold','/kg'],
-['penny','Barna csiperkegomba','400 g',599,899,'zold'],
-['penny','Kiwi','',799,1199,'zold','/kg'],
-['penny','Milkeria ementáli, szeletelt','',479,799,'tej'],
-['penny','Oikos joghurt multipack','',549,899,'tej'],
-['penny','Parmalat ivójoghurt','330 g',289,469,'tej'],
-['penny','Meggle főzőkrém 15%','200 ml',239,369,'tej'],
-['penny','Penny To Go sertéskocsonya','360 g',599,899,'hus'],
-['penny','Karát füstölt-főtt csülök, szeletelt','100 g',329,485,'hus'],
-['penny','Karát prágai sonka, szeletelt','100 g',389,569,'hus'],
-['penny','Ripp Ropp rántott hortobágyi palacsinta','625 g',999,1649,'fagy'],
-['penny','Gran Mare zöldség-garnéla keverék','300 g',699,1099,'fagy'],
-['penny','Fagylakoma leveles tészta','4 × 125 g',399,589,'fagy'],
-['penny','Univer majonéz','405 g',899,1349,'alap'],
-['penny','Dr. Oetker csokis tortakrém','145 g',699,1059,'alap'],
-['penny','Nudo instant tészta','70 g',149,219,'alap','/db','2 db-tól'],
-['penny','Roberto szeletelt kenyér','400 g',479,699,'alap'],
-['penny','Kalifa szárított datolya','',299,499,'edes'],
-['penny','Gyümölcskert extra szem áfonya','450 g',649,949,'edes'],
-['penny','Kubu ital','0,4 l',249,399,'ital'],
-['penny','Bino multivitamin gyümölcsital','',299,469,'ital','/l'],
-['penny','Bino Light szörp','0,7 l',459,699,'ital'],
-['penny','Kékforrás üdítő','1,5 l',249,379,'ital'],
-['penny','Márka szénsavas üdítő','2,5 l',379,559,'ital'],
-['penny','Tuborg Green dobozos sör','0,5 l',259,399,'ital'],
-['penny','Bref WC Power Aktiv duopack','2 × 50 g',999,1499,'vegy','/cs','2 csomagtól'],
-['penny','Penny WC-tisztító tabletta','2 × 48 g',549,749,'vegy'],
-['penny','Trendy mosogatószer','',319,419,'vegy'],
-['penny','Vanish folttisztító','1,5 l',2499,3199,'vegy'],
-['penny','Somat gépi tisztító / öblítő','2 × 250 ml',1749,2199,'vegy'],
-['penny','Somat All in One mosogatógép-gél','2 × 720 ml',4399,4999,'vegy'],
-['penny','Silan öblítő','1,1 l',1199,1435,'vegy'],
-['penny','Babywell nedves törlőkendő','80 db',519,749,'drog'],
-['penny','Inti tisztasági betét','30 db',399,499,'drog'],
-['penny','Whiskas macskaeledel multipack','12 × 85 g',1599,2899,'egyeb'],
-['penny','Kinder Schoko-Bons','200 g',1499,0,'edes'],
-['penny','Raffaello','150 g',1299,0,'edes'],
-['penny','Merci Lovelies','185 g',1799,0,'edes'],
-['spar','Mandarin','',399,599,'zold','/kg','hétvégi ár'],
-['spar','Narancs','',399,0,'zold','/kg'],
-['spar','S-Budget csirkemellfilé','650 g',1399,0,'hus'],
-['spar','Tanyasi csirke bőségtál','',1999,3499,'hus','/kg','MySPAR ár'],
-['spar','Regnum darált sertéshús, max. 5% zsír','400 g',1199,1399,'hus','','hétvégi ár'],
-['spar','SPAR UHT tej 2,8%','1 l',249,0,'tej'],
-['spar','Magyar tejföl 20%','330 g',399,0,'tej','','SPAR market, City SPAR'],
-['spar','Lurpak kenhető vajkészítmény','200 g',999,1599,'tej'],
-['spar','Ammerländer szeletelt sajt','125 g',349,649,'tej'],
-['spar','Bejgli, mákos, diós vagy gesztenyés','',599,769,'edes'],
-['spar','KitKat Icon F1 ostyaszelet','68 g',549,1099,'edes'],
-['spar','Kinder Mikulás','75 g',1299,0,'edes'],
-['spar','Dr. Oetker Ristorante pizza','320–340 g',999,1599,'fagy','','MySPAR ár'],
-['spar','Kőbányai világos sör','6 × 0,5 l',1699,2299,'ital'],
-['spar','Tokaji Szamorodni édes (Ungvár)','0,5 l',999,1699,'ital','','MySPAR ár'],
-['spar','Ooops! toalettpapír, 3 rétegű','24 tekercs',1999,2399,'vegy'],
-['spar','Zewa Deluxe papír zsebkendő','90 db',319,409,'drog','','MySPAR ár'],
-['tesco','Magyar sárgarépa','',219,499,'zold','/kg'],
-['tesco','Klementin','',389,849,'zold','/kg'],
-['tesco','Pomelo, piros vagy fehér','',589,999,'zold','/db'],
-['tesco','Kígyóuborka','',239,399,'zold','/db'],
-['tesco','Friss magyar sertéskaraj, csont nélkül','',1199,0,'hus','/kg'],
-['tesco','Tesco darált sertéshús','500 g',799,999,'hus'],
-['tesco','Friss csirkemellfilé, pultos','',1699,2030,'hus','/kg','H'],
-['tesco','Goldenfood kacsa levescsomag','',999,1299,'hus','/kg'],
-['tesco','Hajnal lecsókolbász, pultos','',149,229,'hus','/10 dkg'],
-['tesco','Magyar trappista sajt','700 g',1950,2799,'tej'],
-['tesco','Hajdú mascarponekrém','450 g',1099,1890,'tej','','Clubcard ár'],
-['tesco','Dr. Oetker Guseppe pizza','380–410 g',979,1599,'fagy'],
-['tesco','Kinder Schokobons','200 g',1899,2299,'edes','','Clubcard ár, H'],
-['tesco','Milka csokimikulás','90 g',999,0,'edes'],
-['tesco','Dreher Gold dobozos sör','6 × 0,5 l',1969,2399,'ital','','Clubcard ár'],
-['tesco','Persil mosókapszula','34 db',3895,7790,'vegy','','H'],
-['tesco','Bref WC-frissítő','3 × 50 g',1299,2539,'vegy','','H'],
-['tesco','Nicky karácsonyi toalettpapír','6 tekercs',1649,0,'vegy'],
-['tesco','Regina karácsonyi szalvéta','20 db',299,0,'vegy'],
-['auchan','Klementin faládában','2,3 kg',1699,2799,'zold','','739 Ft/kg'],
-['auchan','Áfonya, csomagolt','125 g',749,1199,'zold'],
-['auchan','Csikós kolbász, pultos','',3990,6590,'hus','/kg'],
-['auchan','Master Good Füstli','350 g',879,1399,'hus'],
-['auchan','Master Good Füstli','140 g',399,629,'hus'],
-['auchan','Tisztított magyar ponty','',1859,2879,'hus','/kg'],
-['auchan','Selfish norvég lazacfilé fűszervajjal','160 g',1899,3029,'hus'],
-['auchan','Gyöngytyúk, fagyasztott','1,2 kg',4499,7069,'hus'],
-['auchan','Zott Toasty lapkasajt','150 g',399,679,'tej'],
-['auchan','Abauj kaukázusi kefir','450 g',299,499,'tej'],
-['auchan','Parmalat ivójoghurt','330 g',289,455,'tej'],
-['auchan','Müller Mix vagy Rizs','130–200 g',249,399,'tej'],
-['auchan','Zanetti Parmigiano Reggiano','200 g',2249,3499,'tej'],
-['auchan','Hulalá UHT habalap','500 ml',799,1269,'tej'],
-['auchan','Dante extraszűz olívaolaj','750 ml',3499,5399,'alap'],
-['auchan','Felix ketchup','435–450 g',899,1429,'alap'],
-['auchan','Rana lasagne tészta','250 g',899,1519,'alap'],
-['auchan','Auchan Kedvenc őszibarackbefőtt','820 g',559,899,'alap'],
-['auchan','Marika tortabevonó','90 g',329,599,'alap'],
-['auchan','Rana ravioli vagy tortellini','250 g',1499,2359,'fagy'],
-['auchan','Kalifa magozott datolya','200 g',529,839,'edes'],
-['auchan','Merci desszert','210–250 g',1999,3299,'edes'],
-['auchan','Milka táblás csokoládé','250–300 g',1299,1999,'edes'],
-['auchan','Mulino Bianco almás keksz','250 g',999,1549,'edes'],
-['auchan','Toffifee','125 g',699,0,'edes'],
-['auchan','Zipfer / Zlatý Bažant dobozos sör','0,5 l',299,499,'ital','','+50 Ft betétdíj'],
-['auchan','Juhász forralt vörösbor','1,5 l',1499,2499,'ital','','+50 Ft betétdíj'],
-['auchan','Persil mosógél / por / kapszula','',3999,6799,'vegy'],
-['auchan','Finish mosogatógép-tabletta','90–120 db',5999,9999,'vegy'],
-['auchan','Vanish folteltávolító por','970 g',2699,4499,'vegy'],
-['auchan','Zewa Smart toalettpapír, 3 rétegű','4 tekercs',1229,1899,'vegy'],
-['auchan','Oral-B Pro-Expert fogkrém','75 ml',769,1399,'drog'],
-['auchan','Colgate gyerekfogkrém','50 ml',692,989,'drog'],
-['auchan','Palmolive szappan','90 g',379,579,'drog'],
-['ross','Regina Delicate papír zsebkendő','',260,0,'drog'],
-['ross','HiPP gyümölcsszelet, 1 éves kortól','',419,0,'drog'],
-['ross','Sió Vitatigris banánpüré','',195,0,'drog'],
-['ross','Kubu 100% gyümölcs-répa püré','',197,0,'drog'],
-['ross','Kelly szilikonos sütőpapír','',389,0,'vegy'],
-['ross','Alouette karácsonyi szalvéta','',299,0,'vegy'],
-['ross','Alpro szójadesszert, vanília vagy csoki','',311,0,'tej'],
-['ross','Alpro rizs főzőkrém','',479,0,'tej'],
-['ross','Biopont bio köleságolyó','',439,0,'alap'],
-['ross','Haribo gumicukor','',359,0,'edes'],
-['ross','Winston Gourmet macskaeledel','',159,0,'egyeb']
-];
-const num=t=>parseFloat(String(t).replace(',','.'));
-// egységár: Ft/kg, Ft/l vagy Ft/tekercs; tartományos vagy ismeretlen kiszerelésnél nincs
-function unit(p,q,u){
- if(u==='/kg')return{v:p,u:'kg'};if(u==='/10 dkg')return{v:p*10,u:'kg'};if(u==='/l')return{v:p,u:'l'};
- if(u||!q||q.includes('–'))return null;
- const m=q.match(/^(?:(\d+)\s*×\s*)?([\d,]+)\s*(g|kg|ml|l|tekercs)$/);if(!m)return null;
- const n=(m[1]?+m[1]:1)*num(m[2]),f={g:[.001,'kg'],kg:[1,'kg'],ml:[.001,'l'],l:[1,'l'],tekercs:[1,'tekercs']}[m[3]];
- const amt=n*f[0];return amt?{v:p/amt,u:f[1]}:null}
-const D=R.map((r,i)=>{const [s,n,q,p,o,c,u='',k='']=r;const pct=o?Math.round((1-p/o)*100):0;return{id:'d'+i,s,n,q,p,o,c,u,k,pct,sv:o?o-p:0,card:/MySPAR|Clubcard/.test(k),up:unit(p,q,u)}});
-const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const ft=n=>Math.round(n).toLocaleString('hu-HU').replace(/ /g,' ')+' Ft';
-const fold=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const badge=s=>{const x=S[s];return `<span class="st" style="background:${x.bg};color:${x.fg};${x.bd?'box-shadow:inset 0 0 0 1.5px '+x.bd:''}">${x.n}</span>`};
-const kText=k=>k==='H'?'csak hipermarket':k.replace(', H',', csak hipermarket');
+const C={zold:'Zöldség, gyümölcs',hus:'Hús, hal, felvágott',tej:'Tej, tojás, sajt',alap:'Alapélelmiszer, pékáru',fagy:'Készétel, fagyasztott',edes:'Édesség, nasi',ital:'Ital, kávé',vegy:'Háztartás, vegyi áru',drog:'Drogéria, baba',egyeb:'Állateledel'};
 const $=id=>document.getElementById(id);
-const st={q:'',stores:new Set(),cat:'',sort:'pct',nocard:false};
+const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ft=n=>Math.round(n).toLocaleString('hu-HU').replace(/ /g,' ')+' Ft';
+const fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const badge=s=>{const x=S[s]||{n:s,bg:'#444',fg:'#fff'};return `<span class="st" style="background:${x.bg};color:${x.fg};${x.bd?'box-shadow:inset 0 0 0 1.5px '+x.bd:''}">${esc(x.n)}</span>`};
+const MO=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'];
+const dHu=iso=>{if(!iso)return'';const [y,m,d]=iso.split('-').map(Number);return `${MO[m-1]} ${d}.`};
+const range=(a,b)=>a&&b?(a.slice(5,7)===b.slice(5,7)?`${dHu(a)}–${+b.slice(8)}.`:`${dHu(a)}–${dHu(b)}`):a?`${dHu(a)}-tól`:b?`${dHu(b)}-ig`:'';
+const kOf=d=>d.s+'|'+d.n+'|'+d.q;
+
+// egységár: {v, u}
+function upr(d){
+ if(d.u==='/kg')return{v:d.p,u:'kg'};
+ if(d.up){let m=String(d.up).replace(/ /g,' ').match(/1\s*(kg|l|db|tekercs)\s*=\s*([\d\s]+)/i);if(m)return{v:+m[2].replace(/\s/g,''),u:m[1].toLowerCase()};
+  m=String(d.up).replace(/ /g,' ').match(/([\d\s]+)(?:,\d+)?\s*Ft\s*\/\s*1?\s*(kg|l|db|tekercs)/i);if(m)return{v:+m[1].replace(/\s/g,''),u:m[2].toLowerCase()}}
+ const q=(d.q||'').replace(',','.');const m=q.match(/^(?:(\d+)\s*[×x]\s*)?([\d.]+)\s*(g|kg|ml|l|db|tekercs)\b/i);
+ if(!m)return null;const n=(m[1]?+m[1]:1)*parseFloat(m[2]);const f={g:[.001,'kg'],kg:[1,'kg'],ml:[.001,'l'],l:[1,'l'],db:[1,'db'],tekercs:[1,'tekercs']}[m[3].toLowerCase()];
+ const a=n*f[0];return a?{v:d.p/a,u:f[1]}:null}
+
+let D=[],META={};
+const st={q:'',stores:new Set(),cat:'',sort:'pct',nocard:false,onlyold:false,nxt:false,shown:120};
 let list={};
-try{const v=JSON.parse(localStorage.getItem('akciok49')||'{}');list=Array.isArray(v)?Object.fromEntries(v.map(x=>[x,1])):v}catch(e){}
-for(const k in list){if(!D.some(d=>d.id===k)||!(list[k]>0))delete list[k]}
-const save=()=>{try{localStorage.setItem('akciok49',JSON.stringify(list))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('akciok-lista')||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))list=v}catch(e){}
+const save=()=>{try{localStorage.setItem('akciok-lista',JSON.stringify(list))}catch(e){}};
+const byKey=()=>{const m=new Map();for(const d of D)m.set(kOf(d),d);return m};
+let IDX=new Map();
 
-const best=[...D].sort((a,b)=>b.pct-a.pct)[0];
-$('bigdeal').innerHTML=`<span class="pr">−${best.pct}%</span><span>a hét csúcsa: ${esc(best.n)}, ${S[best.s].n}</span>`;
-const rail=$('rail');
-rail.innerHTML=[...D].filter(d=>d.o).sort((a,b)=>b.pct-a.pct||b.sv-a.sv).slice(0,12).map(d=>`<div class="tag"><span class="pct pr">−${d.pct}%</span>${badge(d.s)}<span class="nm">${esc(d.n)}</span><span class="q">${esc(d.q)}</span><span class="now pr">${ft(d.p)}${esc(d.u)}</span><span class="was">${ft(d.o)}${esc(d.u)}</span></div>`).join('');
-const step=dir=>rail.scrollBy({left:dir*rail.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-rail.tabIndex=0;rail.setAttribute('aria-label','Legnagyobb leárazások, nyilakkal görgethető');
-rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
-
-$('stores').innerHTML=Object.keys(S).map(k=>`<button class="chip" data-s="${k}" aria-pressed="false"><i style="width:10px;height:10px;border-radius:50%;background:${S[k].bg};box-shadow:inset 0 0 0 1.5px ${S[k].bd||S[k].bg}"></i>${S[k].n}<small>${D.filter(d=>d.s===k).length}</small></button>`).join('');
-
-function filtered(ignoreCat){const q=fold(st.q.trim());return D.filter(d=>(!st.stores.size||st.stores.has(d.s))&&(ignoreCat||!st.cat||d.c===st.cat)&&(!st.nocard||!d.card)&&(!q||fold(d.n+' '+d.q+' '+C[d.c]+' '+S[d.s].n).includes(q)))}
+function filtered(ignoreCat){const q=fold(st.q.trim());const words=q.split(/\s+/).filter(Boolean);
+ return D.filter(d=>(st.nxt||!d.next)&&(!st.stores.size||st.stores.has(d.s))&&(ignoreCat||!st.cat||d.c===st.cat)&&(!st.nocard||!d.card)&&(!st.onlyold||d.o)&&(!words.length||words.every(w=>d._f.includes(w))))}
+function stores(){const b=D.filter(d=>st.nxt||!d.next);$('stores').innerHTML=Object.keys(S).filter(k=>b.some(d=>d.s===k)).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${st.stores.has(k)}"><i style="width:10px;height:10px;border-radius:50%;background:${S[k].bg};box-shadow:inset 0 0 0 1.5px ${S[k].bd||S[k].bg}"></i>${S[k].n}<small>${b.filter(d=>d.s===k).length}</small></button>`).join('')}
 function cats(){const b=filtered(true);$('cats').innerHTML=`<button class="chip" data-c="" aria-pressed="${!st.cat}">Minden<small>${b.length}</small></button>`+Object.keys(C).map(k=>{const n=b.filter(d=>d.c===k).length;return n||st.cat===k?`<button class="chip" data-c="${k}" aria-pressed="${st.cat===k}">${C[k]}<small>${n}</small></button>`:''}).join('')}
-const SORT={pct:(x,y)=>y.pct-x.pct||y.sv-x.sv,p:(x,y)=>x.p-y.p,sv:(x,y)=>y.sv-x.sv||y.pct-x.pct,n:(x,y)=>x.n.localeCompare(y.n,'hu')};
-function card(d){const on=!!list[d.id];return `<article class="card"><div class="h">${badge(d.s)}${d.pct?`<span class="pct">−${d.pct}%</span>`:''}</div><div class="nm">${esc(d.n)}</div><div class="q">${esc(d.q)}${d.q?' · ':''}${C[d.c]}${d.up&&!d.u?`<br><span class="up">${ft(d.up.v)}/${d.up.u}</span>`:''}${d.k?`<br><span class="k">${esc(kText(d.k))}</span>`:''}</div><div class="pb"><div><div class="now pr">${ft(d.p)}<small>${esc(d.u)}</small></div>${d.o?`<div class="was">${ft(d.o)}${esc(d.u)}</div>`:''}</div><button class="add" data-id="${d.id}" aria-pressed="${on}" aria-label="${on?'Levétel a listáról':'Listára'}: ${esc(d.n)}">${on?'✓':'+'}</button></div></article>`}
+const SORT={pct:(x,y)=>y.pct-x.pct||y.sv-x.sv,p:(x,y)=>x.p-y.p,sv:(x,y)=>y.sv-x.sv||y.pct-x.pct,up:(x,y)=>(x._up?x._up.v:1e12)-(y._up?y._up.v:1e12),n:(x,y)=>x.n.localeCompare(y.n,'hu')};
+function card(d){const on=!!list[kOf(d)];const up=d._up&&d.u!=='/kg'?`${ft(d._up.v)}/${d._up.u}`:'';const vd=range(d.vf,d.vt);
+ return `<article class="card"><div class="h">${badge(d.s)}${d.pct?`<span class="pct">−${d.pct}%</span>`:''}</div><div class="nm">${esc(d.n)}</div><div class="q">${esc(d.q)}${d.q?' · ':''}${C[d.c]||''}${up?`<br><span class="up">${up}</span>`:''}${vd?`<br><span class="vd${d.next?' nx':''}">${d.next?'Következő hét: ':''}${vd}</span>`:''}${d.k?`<br><span class="k">${esc(d.k)}</span>`:''}</div><div class="pb"><div><div class="now pr">${ft(d.p)}<small>${esc(d.u)}</small></div>${d.o?`<div class="was">${ft(d.o)}${esc(d.u)}</div>`:''}</div><button class="add" data-k="${esc(kOf(d))}" aria-pressed="${on}" aria-label="${on?'Levétel a listáról':'Listára'}: ${esc(d.n)}">${on?'✓':'+'}</button></div></article>`}
 function grid(){const a=filtered(false).sort(SORT[st.sort]);
-const f=[st.cat&&C[st.cat],st.stores.size&&[...st.stores].map(s=>S[s].n).join(', '),st.nocard&&'kártya nélkül',st.q.trim()&&`„${st.q.trim()}”`].filter(Boolean);
-$('cnt').textContent=`${a.length} ajánlat`+(f.length?' · '+f.join(' · '):'');
-$('grid').innerHTML=a.length?a.map(card).join(''):`<div class="empty">Erre nincs akció a héten ezekben a boltokban.<br>Próbálj rövidebb szót, vagy kapcsold ki a szűrőket.</div>`}
-function lst(){const a=D.filter(d=>list[d.id]);const n=a.reduce((t,d)=>t+list[d.id],0);const tot=a.reduce((t,d)=>t+d.p*list[d.id],0);
-const fab=$('fab');fab.classList.toggle('on',n>0);fab.textContent=`Lista: ${n} tétel · ${ft(tot)}`;
-$('cpy').hidden=true;
-if(!a.length){$('lst').innerHTML='<p class="cnt" style="margin:6px 0 0">Nyomd meg a <b>+</b> gombot egy ajánlaton: itt boltonként összegyűlik a lista, végösszeggel.</p>';return}
-const by={};a.forEach(d=>(by[d.s]=by[d.s]||[]).push(d));const sv=a.reduce((t,d)=>t+d.sv*list[d.id],0);
-$('lst').innerHTML=Object.keys(S).filter(s=>by[s]).map(s=>`<div class="lg">${badge(s)} <small style="font-weight:500;color:var(--soft)">${ft(by[s].reduce((t,d)=>t+d.p*list[d.id],0))}</small></div>`+by[s].map(d=>`<div class="li"><span>${esc(d.n)}${d.u?` <small style="color:var(--soft)">(${esc(d.u.slice(1))})</small>`:''}</span><span class="qt"><button data-dec="${d.id}" aria-label="Kevesebb">−</button><b>${list[d.id]}</b><button data-inc="${d.id}" aria-label="Több">+</button></span><span class="pr" style="font-size:17px">${ft(d.p*list[d.id])}</span><button data-rm="${d.id}" aria-label="Törlés: ${esc(d.n)}">×</button></div>`).join('')).join('')+`<div class="tot"><span>${n} tétel<br><small style="color:var(--soft)">megtakarítás ${ft(sv)}</small></span><span class="pr">${ft(tot)}</span></div><p class="cnt" style="margin:4px 0 0;font-size:12.5px">Kilós és darabáras tételeknél a darabszám kilót, illetve darabot jelent.</p>`}
-function cmp(){const G=[
- ['Mandarin, klementin',[['lidl','Mandarin'],['tesco','Klementin'],['spar','Mandarin'],['penny','Mandarin'],['auchan','Klementin faládában']],2.3],
- ['Citrom',[['lidl','Citrom'],['penny','Citrom, csomagolt']]],
- ['Grapefruit',[['lidl','Grépfrút'],['penny','Piros grapefruit']]],
- ['Csirkemellfilé',[['tesco','Friss csirkemellfilé, pultos'],['spar','S-Budget csirkemellfilé']]],
- ['Darált sertéshús',[['tesco','Tesco darált sertéshús'],['spar','Regnum darált sertéshús, max. 5% zsír']]],
- ['Dobozos sör',[['penny','Tuborg Green dobozos sör'],['spar','Kőbányai világos sör'],['auchan','Zipfer / Zlatý Bažant dobozos sör'],['tesco','Dreher Gold dobozos sör']]],
- ['Toalettpapír',[['spar','Ooops! toalettpapír, 3 rétegű'],['lidl','Floralys toalettpapír, 3 rétegű'],['tesco','Nicky karácsonyi toalettpapír'],['auchan','Zewa Smart toalettpapír, 3 rétegű']]],
- ['Parmalat ivójoghurt 330 g',[['penny','Parmalat ivójoghurt'],['auchan','Parmalat ivójoghurt']]]];
-$('cmp').innerHTML=G.map(([t,its,lada])=>{let rows=its.map(([s,n])=>{const d=D.find(x=>x.s===s&&x.n===n);if(!d)return null;let up=d.up;if(n==='Klementin faládában')up={v:d.p/lada,u:'kg'};if(!up&&t.startsWith('Parmalat'))up={v:d.p,u:'db'};return up&&{d,up}}).filter(Boolean).sort((a,b)=>a.up.v-b.up.v);
-if(rows.length<2)return'';const mx=rows[rows.length-1].up.v,u=rows[0].up.u;
-return `<div class="cb"><h3>${esc(t)}<small>Ft/${u}</small></h3>`+rows.map(r=>`<div class="br${r.up.v<=rows[0].up.v+0.5?' best':''}">${badge(r.d.s)}<div class="bar" style="width:${Math.max(8,r.up.v/mx*100).toFixed(1)}%"></div><span class="v">${ft(r.up.v)}</span><span class="nm2">${esc(r.d.n)}${r.d.q?', '+esc(r.d.q):''}${r.d.k?' · '+esc(kText(r.d.k)):''}</span></div>`).join('')+'</div>'}).join('')}
-function all(){cats();grid();lst()}
+ const f=[st.cat&&C[st.cat],st.stores.size&&[...st.stores].map(s=>S[s].n).join(', '),st.nocard&&'kártya nélkül',st.onlyold&&'áthúzott árral',st.q.trim()&&`„${st.q.trim()}”`].filter(Boolean);
+ $('cnt').textContent=`${a.length.toLocaleString('hu-HU')} ajánlat`+(f.length?' · '+f.join(' · '):'');
+ $('grid').innerHTML=a.length?a.slice(0,st.shown).map(card).join(''):`<div class="empty">Erre most nincs akció ezekben a boltokban.<br>Próbálj rövidebb szót, vagy kapcsold ki a szűrőket.</div>`;
+ const rest=a.length-st.shown;const mb=$('more');mb.hidden=rest<=0;if(rest>0)mb.textContent=`További ${Math.min(rest,120)} ajánlat (még ${rest})`}
+function lst(){const a=Object.keys(list).map(k=>IDX.get(k)).filter(Boolean);const gone=Object.keys(list).filter(k=>!IDX.has(k));
+ const n=a.reduce((t,d)=>t+list[kOf(d)],0);const tot=a.reduce((t,d)=>t+d.p*list[kOf(d)],0);
+ const fab=$('fab');fab.classList.toggle('on',n>0);fab.textContent=`Lista: ${n} tétel · ${ft(tot)}`;$('cpy').hidden=true;
+ const goneTxt=gone.length?`<p class="cnt" style="margin:8px 0 0;font-size:12.5px">${gone.length} korábban felvett tétel akciója lejárt, ezért kikerült.</p>`:'';
+ if(gone.length){gone.forEach(k=>delete list[k]);save()}
+ if(!a.length){$('lst').innerHTML='<p class="cnt" style="margin:6px 0 0">Nyomd meg a <b>+</b> gombot egy ajánlaton: itt boltonként összegyűlik a lista, végösszeggel.</p>'+goneTxt;return}
+ const by={};a.forEach(d=>(by[d.s]=by[d.s]||[]).push(d));const sv=a.reduce((t,d)=>t+d.sv*list[kOf(d)],0);
+ $('lst').innerHTML=Object.keys(S).filter(s=>by[s]).map(s=>`<div class="lg">${badge(s)} <small style="font-weight:500;color:var(--soft)">${ft(by[s].reduce((t,d)=>t+d.p*list[kOf(d)],0))}</small></div>`+by[s].map(d=>`<div class="li"><span>${esc(d.n)}${d.u?` <small style="color:var(--soft)">(${esc(d.u.slice(1))})</small>`:''}</span><span class="qt"><button data-dec="${esc(kOf(d))}" aria-label="Kevesebb">−</button><b>${list[kOf(d)]}</b><button data-inc="${esc(kOf(d))}" aria-label="Több">+</button></span><span class="pr" style="font-size:17px">${ft(d.p*list[kOf(d)])}</span><button data-rm="${esc(kOf(d))}" aria-label="Törlés: ${esc(d.n)}">×</button></div>`).join('')).join('')+`<div class="tot"><span>${n} tétel<br><small style="color:var(--soft)">megtakarítás ${ft(sv)}</small></span><span class="pr">${ft(tot)}</span></div><p class="cnt" style="margin:4px 0 0;font-size:12.5px">Kilós és darabáras tételeknél a darabszám kilót, illetve darabot jelent.</p>`+goneTxt}
+function rail(){const seen=new Set();const top=D.filter(d=>d.o&&!d.next&&d.pct<=80).sort((a,b)=>b.pct-a.pct||b.sv-a.sv).filter(d=>{const k=d.s+fold(d.n).slice(0,14);if(seen.has(k))return false;seen.add(k);return true}).slice(0,14);
+ $('rail').innerHTML=top.map(d=>`<div class="tag"><span class="pct pr">−${d.pct}%</span>${badge(d.s)}<span class="nm">${esc(d.n)}</span><span class="q">${esc(d.q)}</span><span class="now pr">${ft(d.p)}${esc(d.u)}</span><span class="was">${ft(d.o)}${esc(d.u)}</span></div>`).join('');
+ const b=top[0];$('bigdeal').innerHTML=b?`<span class="pr">−${b.pct}%</span><span>a hét csúcsa: ${esc(b.n)}, ${esc(S[b.s]?.n||b.s)}</span>`:''}
+const G=[
+ ['Csirkemellfilé','kg',/csirkemell\s*-?\s*fil/,/sonka|felvag|parizsi|nugget|rantott|panir|grill|fustolt|pacolt|fuszerez|sult|szelet.*nyars|nyars|bebi|konzerv/],
+ ['Darált sertéshús','kg',/daralt.*serte|serte.*daralt/,/kolbasz|fasirt/],
+ ['Tojás','db',/\btojas/,/csoki|kinder|nyul|teszta|festek|meglepetes|likor|salata|puding|tartó/],
+ ['UHT tej, 2,8%','l',/(uht|tartos).*tej|tej.*(uht|tartos)/,/kakao|laktozmentes|kecske|zab|szoja|rizs|mandula|tejf|joghurt/,/2[,.]8/],
+ ['Vaj','kg',/\bvaj\b/,/vajkrem|vajas|keksz|kenheto|vajkeszitmeny|ghee|margarin|mogyoro|croissant/],
+ ['Trappista sajt','kg',/trappista/,/panir|rantott|laktozmentes|kocka|chips|snack/],
+ ['Mandarin, klementin','kg',/mandarin|klementin/,/joghurt|lev|ital|csoki|konzerv|tea|likor|aroma/],
+ ['Banán','kg',/\bbanan\b|banan\s*\(|^banan/,/chips|puré|pure|joghurt|ital|smoothie|keksz|szelet|csoki/],
+ ['Burgonya','kg',/burgonya|krumpli/,/chips|pure|hasab|fagy|szirom|kroket|salata|rosti|steak|fozelek|bebi|snack|keményito|kemenyito|leves|szosz|krem|gnocchi|chio/],
+ ['Napraforgó-étolaj','l',/(napraforgo|etolaj)/,/mag|margarin|hal|tonhal|spray|sutospray/],
+ ['Kristálycukor','kg',/kristalycukor|kristaly cukor/,/barna|nadcukor|por|vanili/],
+ ['Liszt','kg',/\bliszt|finomliszt|retesliszt/,/kifli|zsemle|keksz|teszta|kenyer/],
+ ['Toalettpapír','tekercs',/toalettpapir|wc-papir|toalett papir/,/nedves/],
+ ['Mosókapszula','db',/moso(kapszula|gel kapszula)|kapszula.*moso|discs/,/mosogat/]
+];
+function cmp(){const cur=D.filter(d=>!d.next);const out=[];
+ for(const [t,u,re,ex,must] of G){const best={};for(const d of cur){const f=d._f;if(!re.test(f)||(ex&&ex.test(f))||(must&&!must.test(f)))continue;const x=d._up;if(!x||x.u!==u||!(x.v>0))continue;if(!best[d.s]||x.v<best[d.s].x.v)best[d.s]={d,x}}
+  const rows=Object.values(best).sort((a,b)=>a.x.v-b.x.v);if(rows.length<2)continue;const mx=rows[rows.length-1].x.v;
+  out.push(`<div class="cb"><h3>${esc(t)}<small>Ft/${u}</small></h3>`+rows.map(r=>`<div class="br${r.x.v<=rows[0].x.v*1.001?' best':''}">${badge(r.d.s)}<div class="bar" style="width:${Math.max(6,r.x.v/mx*100).toFixed(1)}%"></div><span class="v">${ft(r.x.v)}</span><span class="nm2">${esc(r.d.n)}${r.d.q?', '+esc(r.d.q):''}: ${ft(r.d.p)}${esc(r.d.u)}${r.d.k?' · '+esc(r.d.k):''}</span></div>`).join('')+'</div>')}
+ $('cmp').innerHTML=out.join('')||'<p class="cnt">Most nincs olyan termék, amely több boltban is akciós.</p>'}
+function info(){const sts=META.status||{};const per={};D.forEach(d=>{if(!d.next)per[d.s]=(per[d.s]||0)+1});const links=META.links||{};
+ const ownErr={lidl:sts.lidl,aldi:sts.aldi,penny:sts.penny};
+ $('sinfo').innerHTML=Object.keys(S).map(k=>{const e=ownErr[k]&&!ownErr[k].ok;return `<div class="sc">${badge(k)} <span class="d">${(per[k]||0).toLocaleString('hu-HU')} aktuális ajánlat</span><p>${esc(S[k].src)}.${e?` <span class="er">Ma a saját forrás nem volt elérhető, ezért csak az Árfigyelő adatai szerepelnek.</span>`:''}</p>${links[k]?`<a class="lk" href="${esc(links[k])}" target="_blank" rel="noopener">Teljes újság / ajánlatok ↗</a>`:''}</div>`}).join('')+(sts.arfigyelo&&!sts.arfigyelo.ok?`<div class="sc"><p class="er">Az Árfigyelő ma nem volt elérhető; a Spar, Tesco, Auchan és drogéria adatok a legutóbbi sikeres frissítésből hiányozhatnak.</p></div>`:'')}
+function all(){stores();cats();grid();lst()}
 
-$('q').addEventListener('input',e=>{st.q=e.target.value;cats();grid()});
-$('sort').onchange=e=>{st.sort=e.target.value;grid()};
-$('nocard').onchange=e=>{st.nocard=e.target.checked;cats();grid()};
-$('stores').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;st.stores.has(k)?st.stores.delete(k):st.stores.add(k);b.setAttribute('aria-pressed',st.stores.has(k));cats();grid()};
-$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;st.cat=b.dataset.c;cats();grid()};
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.shown=120;cats();grid()});
+$('sort').onchange=e=>{st.sort=e.target.value;st.shown=120;grid()};
+$('nocard').onchange=e=>{st.nocard=e.target.checked;st.shown=120;cats();grid()};
+$('onlyold').onchange=e=>{st.onlyold=e.target.checked;st.shown=120;cats();grid()};
+$('nxt').onchange=e=>{st.nxt=e.target.checked;st.shown=120;all()};
+$('more').onclick=()=>{st.shown+=120;grid()};
+$('stores').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;st.stores.has(k)?st.stores.delete(k):st.stores.add(k);b.setAttribute('aria-pressed',st.stores.has(k));st.shown=120;cats();grid()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;st.cat=b.dataset.c;st.shown=120;cats();grid()};
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
- if(t.classList.contains('add')){const id=ds.id;list[id]?delete list[id]:list[id]=1;const on=!!list[id];t.setAttribute('aria-pressed',on);t.textContent=on?'✓':'+';t.setAttribute('aria-label',(on?'Levétel a listáról: ':'Listára: ')+(D.find(d=>d.id===id)||{}).n);save();lst();return}
- const id=ds.rm||ds.inc||ds.dec;if(!id)return;
- if(ds.rm)delete list[id];if(ds.inc)list[id]=Math.min(99,(list[id]||0)+1);if(ds.dec){list[id]-=1;if(list[id]<1)delete list[id]}
+ if(t.classList.contains('add')){const k=ds.k;list[k]?delete list[k]:list[k]=1;const on=!!list[k];t.setAttribute('aria-pressed',on);t.textContent=on?'✓':'+';save();lst();return}
+ const k=ds.rm||ds.inc||ds.dec;if(!k)return;
+ if(ds.rm)delete list[k];if(ds.inc)list[k]=Math.min(99,(list[k]||0)+1);if(ds.dec){list[k]-=1;if(list[k]<1)delete list[k]}
  save();grid();lst()});
 $('clr').onclick=()=>{list={};save();grid();lst()};
 $('fab').onclick=()=>document.querySelector('.list').scrollIntoView({block:'start'});
-$('copy').onclick=async()=>{const a=D.filter(d=>list[d.id]);if(!a.length)return;const by={};a.forEach(d=>(by[S[d.s].n]=by[S[d.s].n]||[]).push(d));
- const txt=`Bevásárlólista (akciók 12.03–12.09.)\n\n`+Object.keys(by).map(s=>s+':\n'+by[s].map(d=>`- ${list[d.id]>1?list[d.id]+' × ':''}${d.n}${d.q?' ('+d.q+')':''}: ${ft(d.p*list[d.id])}`).join('\n')).join('\n\n')+`\n\nÖsszesen: ${ft(a.reduce((t,d)=>t+d.p*list[d.id],0))}`;
+$('copy').onclick=async()=>{const a=Object.keys(list).map(k=>IDX.get(k)).filter(Boolean);if(!a.length)return;const by={};a.forEach(d=>(by[S[d.s]?.n||d.s]=by[S[d.s]?.n||d.s]||[]).push(d));
+ const txt=`Bevásárlólista (akciók, ${new Date().toLocaleDateString('hu-HU')})\n\n`+Object.keys(by).map(s=>s+':\n'+by[s].map(d=>`- ${list[kOf(d)]>1?list[kOf(d)]+' × ':''}${d.n}${d.q?' ('+d.q+')':''}: ${ft(d.p*list[kOf(d)])}${d.vt?' (eddig: '+dHu(d.vt)+')':''}`).join('\n')).join('\n\n')+`\n\nÖsszesen: ${ft(a.reduce((t,d)=>t+d.p*list[kOf(d)],0))}`;
  const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Kimásolva'}catch(err){const ta=$('cpy');ta.value=txt;ta.hidden=false;ta.focus();ta.select();b.textContent='Jelöld ki és másold'}setTimeout(()=>b.textContent='Másolás',2200)};
 const ctl=document.querySelector('.ctl');const ctlRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--ctlh',ctl.offsetHeight+'px'));ctlRO.observe(ctl);
+const rl=$('rail');const step=dir=>rl.scrollBy({left:dir*rl.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);rl.tabIndex=0;rl.setAttribute('aria-label','Legnagyobb leárazások, nyilakkal görgethető');
+rl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
 
-$('sinfo').innerHTML=Object.keys(S).map(k=>`<div class="sc">${badge(k)} <span class="d">érvényes: ${S[k].v}</span><p>${S[k].t}</p></div>`).join('')+`<div class="sc"><span class="st" style="background:#fff;color:#d4007a;box-shadow:inset 0 0 0 1.5px #d4007a">dm</span><p>Nincs heti akciós újság: a dm „Mindig megéri” elve szerint az árak négy hónapig nem emelkednek, ezért itt nem szerepel.</p></div>`;
-cmp();all();
+fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+ META=j.meta||{};D=(j.items||[]).map(d=>{const pct=d.o?Math.round((1-d.p/d.o)*100):0;return Object.assign(d,{pct,sv:d.o?d.o-d.p:0,card:/kártyá|Plus|PENNY Kárty|Clubcard|MySPAR/i.test(d.k||''),_f:fold(d.n+' '+(d.q||'')+' '+(C[d.c]||'')+' '+(S[d.s]?.n||'')),_up:null})});
+ D.forEach(d=>d._up=upr(d));IDX=byKey();
+ const g=META.generated?new Date(META.generated):null;const cur=D.filter(d=>!d.next).length;
+ $('upd').textContent=(g?`Frissítve: ${g.toLocaleString('hu-HU',{timeZone:'Europe/Budapest',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}. `:'')+`${cur.toLocaleString('hu-HU')} aktuális ajánlat, ${Object.keys(S).filter(k=>D.some(d=>d.s===k)).length} lánc. Minden reggel 6:00-ra frissül.`;
+ const today=new Date();if(today<=new Date('2026-12-14'))$('note').hidden=false;
+ rail();cmp();info();all();
+}).catch(err=>{$('grid').innerHTML=`<div class="empty">Az ajánlatok most nem tölthetők be (${esc(err.message)}). Próbáld újra pár perc múlva.</div>`;$('upd').textContent='Az adatok nem tölthetők be.'});
 }
 </script>
 </body>

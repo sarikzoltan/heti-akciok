@@ -1,0 +1,74 @@
+{
+ "generated": "2026-12-05T10:21+01:00",
+ "today": "2026-12-05",
+ "count": 3301,
+ "perStore": {
+  "lidl": 326,
+  "aldi": 236,
+  "penny": 889,
+  "tesco": 328,
+  "auchan": 730,
+  "spar": 115,
+  "ross": 677
+ },
+ "links": {
+  "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-03/1",
+  "spar": "https://www.spar.hu/ajanlatok",
+  "auchan": "https://auchan.hu/katalogusok",
+  "lidl": "https://www.lidl.hu/c/szorolap/s10013623",
+  "aldi": "https://www.aldi.hu/ajanlatok",
+  "penny": "https://www.penny.hu/ajanlatok",
+  "ross": "https://www.rossmann.hu",
+  "dm": "https://www.dm.hu",
+  "muller": "https://www.mueller.hu"
+ },
+ "status": {
+  "lidl": {
+   "ok": true,
+   "count": 320,
+   "sec": 5.7
+  },
+  "aldi": {
+   "ok": true,
+   "count": 236,
+   "sec": 10.6
+  },
+  "penny": {
+   "ok": true,
+   "count": 867,
+   "sec": 6.5
+  },
+  "arfigyelo": {
+   "ok": true,
+   "count": 1890,
+   "sec": 286.0
+  }
+ },
+ "skipped": {
+  "lidl:P+F": 7,
+  "lidl:F+V": 9,
+  "aldi:Otthon és a kertben": 33,
+  "aldi:Szabadidő": 15,
+  "aldi:Elektronika": 1,
+  "penny:Non-Food": 59
+ },
+ "aldiCats": {
+  "Nassolnivalók": 29,
+  "Alapvető élelmiszerek": 72,
+  "Alkoholos italok": 12,
+  "Szépség, egészség": 30,
+  "Tejtermék, tojás": 8,
+  "": 3,
+  "Hús, hal, felvágott": 9,
+  "Italok": 22,
+  "Háztartás": 10,
+  "Kényelem és divat": 12,
+  "Otthon és a kertben": 33,
+  "Ünnepek": 22,
+  "Fagyasztott élelmiszer": 6,
+  "Pékáru": 1,
+  "Szabadidő": 15,
+  "Elektronika": 1
+ },
+ "items": null
+}

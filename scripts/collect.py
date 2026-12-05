@@ -94,7 +94,7 @@ def item(store, name, qty, price, old=None, cat=None, unit="", cond="", vf=None,
 status = {}
 skipped = {}
 aldi_cats = {}
-ALDI_NONFOOD = re.compile(r"(?i)textil|ruház|cipő|csizma|játék|barkács|kert|otthon|lakás|műszak|elektron|sport|autó|bútor|dekor|fürdőszoba|szabadidő|utazás|iroda|ajándék(?!.*élelm)|gyerekek részére|karácsonyi dísz")
+ALDI_NONFOOD = re.compile(r"(?i)kényelem és divat|divat|textil|ruház|cipő|csizma|játék|barkács|kert|otthon|lakás|műszak|elektron|sport|autó|bútor|dekor|fürdőszoba|szabadidő|utazás|iroda|ajándék(?!.*élelm)|gyerekek részére|karácsonyi dísz")
 
 def clean_up(t):
     if not t: return None
@@ -126,7 +126,7 @@ def lidl():
         if first is None: first = items[:3]; dbg("lidl_sample", first)
         for it in items:
             d = ((it.get("gridbox") or {}).get("data")) or {}
-            if d.get("category") and d.get("category") not in ("Food", "Drogerie", "Drugstore", "Near Food", "Non-Food Drogerie"):
+            if d.get("category") and d.get("category") not in ("Food", "F+V", "Drogerie", "Drugstore", "Near Food", "Non-Food Drogerie"):
                 skipped["lidl:" + str(d.get("category"))] = skipped.get("lidl:" + str(d.get("category")), 0) + 1
                 continue
             pid = d.get("productId") or d.get("erpNumber") or d.get("fullTitle")
