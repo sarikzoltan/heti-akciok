@@ -1,0 +1,62 @@
+name: napi-frissites
+# Minden nap 05:30-kor (budapesti idő) indul, hogy 6:00-ra friss legyen az oldal.
+# A GitHub cron UTC-ben fut: télen 04:30, nyáron 03:30 UTC felel meg 05:30-nak.
+# Mindkettő be van állítva, és a "gate" lépés csak a megfelelőt engedi tovább.
+on:
+  schedule:
+    - cron: "30 3 * * *"
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: gate
+        id: gate
+        run: |
+          off=$(TZ=Europe/Budapest date +%z)
+          ev="${{ github.event_name }}"; sch="${{ github.event.schedule }}"
+          go=true
+          if [ "$ev" = "schedule" ]; then
+            if [ "$off" = "+0100" ] && [ "$sch" != "30 4 * * *" ]; then go=false; fi
+            if [ "$off" = "+0200" ] && [ "$sch" != "30 3 * * *" ]; then go=false; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"; echo "offset=$off schedule=$sch go=$go"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+      - if: steps.gate.outputs.go == 'true'
+        run: pip install -q -r requirements.txt
+      - name: gyujtes
+        if: steps.gate.outputs.go == 'true'
+        run: python scripts/collect.py
+      - name: mentes
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          git config user.name "akcio-bot"
+          git config user.email "akcio-bot@users.noreply.github.com"
+          git add site/data.json site/status.json
+          git commit -m "Akciók frissítése $(TZ=Europe/Budapest date '+%Y-%m-%d %H:%M')" || echo "nincs változás"
+          git push
+      - uses: actions/configure-pages@v5
+        if: steps.gate.outputs.go == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.go == 'true'
+        with:
+          path: site
+      - id: deploy
+        if: steps.gate.outputs.go == 'true'
+        uses: actions/deploy-pages@v4
