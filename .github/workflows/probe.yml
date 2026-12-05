@@ -23,7 +23,7 @@ jobs:
       - run: pip install -q pdfplumber requests beautifulsoup4 lxml
       - env:
           AKCIO_DEBUG: "1"
-        run: python ${{ github.event.inputs.script }} ${{ github.event.inputs.urls }} | tee probe.txt
+        run: python ${{ github.event.inputs.script }} ${{ github.event.inputs.urls }} > probe.txt 2>&1 || echo "EXIT $?" >> probe.txt; tail -50 probe.txt
       - name: eredmeny-mentese
         if: always()
         run: |
