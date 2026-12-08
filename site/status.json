@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-07T16:59+01:00",
- "today": "2026-12-07",
- "count": 5551,
+ "generated": "2026-12-08T16:48+01:00",
+ "today": "2026-12-08",
+ "count": 5484,
  "perStore": {
   "prima": 172,
   "lidl": 391,
   "aldi": 240,
-  "penny": 769,
-  "metro": 2024,
+  "penny": 763,
+  "metro": 1954,
   "dm": 109,
+  "spar": 117,
   "tesco": 327,
-  "auchan": 733,
-  "spar": 109,
-  "ross": 677
+  "auchan": 732,
+  "ross": 679
  },
  "links": {
   "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-10/1",
@@ -29,9 +29,10 @@
  },
  "status": {
   "lidl": {
-   "ok": true,
-   "count": 387,
-   "sec": 6.4
+   "ok": false,
+   "error": "HTTPError: 504 Server Error: Gateway Timeout for url: https://www.lidl.hu/q/api/search?assortment=HU&locale=hu_HU&version=v2.0.0&category.id=10068374&fetchsize=60&offset=0",
+   "sec": 27.6,
+   "fallback": 387
   },
   "aldi": {
    "ok": true,
@@ -41,12 +42,12 @@
   "penny": {
    "ok": true,
    "count": 743,
-   "sec": 9.3
+   "sec": 10.2
   },
   "metro": {
    "ok": true,
-   "count": 2024,
-   "sec": 53.5
+   "count": 1954,
+   "sec": 53.6
   },
   "dm": {
    "ok": true,
@@ -62,33 +63,31 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1884,
-   "sec": 258.5
+   "count": 1890,
+   "sec": 250.8
   }
  },
  "skipped": {
-  "lidl:NonFood": 2,
-  "lidl:P+F": 6,
   "aldi:Kényelem és divat": 14,
-  "aldi:Otthon és a kertben": 57,
+  "aldi:Otthon és a kertben": 60,
   "aldi:Szabadidő": 29,
   "aldi:Elektronika": 2,
   "penny:Non-Food": 46,
-  "metro:Nem élelmiszer": 506,
-  "metro:": 48
+  "metro:Nem élelmiszer": 485,
+  "metro:": 70
  },
  "aldiCats": {
   "Nassolnivalók": 39,
   "Alapvető élelmiszerek": 93,
-  "Alkoholos italok": 17,
+  "Alkoholos italok": 16,
   "Szépség, egészség": 30,
   "Tejtermék, tojás": 15,
-  "": 5,
+  "": 6,
   "Hús, hal, felvágott": 14,
   "Italok": 28,
   "Háztartás": 11,
   "Kényelem és divat": 14,
-  "Otthon és a kertben": 57,
+  "Otthon és a kertben": 60,
   "Ünnepek": 22,
   "Fagyasztott élelmiszer": 8,
   "Pékáru": 11,
@@ -97,9 +96,9 @@
   "Zöldség, gyümölcs": 2
  },
  "metroCats": {
-  "Élelmiszer": 1699,
-  "Nem élelmiszer": 846,
-  "": 48
+  "Élelmiszer": 1646,
+  "Nem élelmiszer": 808,
+  "": 70
  },
  "items": null
 }
