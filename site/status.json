@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-11T22:15+01:00",
- "today": "2026-12-11",
- "count": 5206,
+ "generated": "2026-12-12T20:57+01:00",
+ "today": "2026-12-12",
+ "count": 4817,
  "perStore": {
   "prima": 172,
-  "lidl": 222,
+  "lidl": 208,
   "aldi": 264,
-  "penny": 805,
-  "metro": 2007,
-  "dm": 120,
-  "spar": 234,
-  "tesco": 328,
-  "auchan": 552,
-  "ross": 502
+  "penny": 808,
+  "metro": 1907,
+  "dm": 136,
+  "spar": 243,
+  "tesco": 333,
+  "auchan": 555,
+  "ross": 191
  },
  "links": {
   "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-10/1",
@@ -30,29 +30,28 @@
  "status": {
   "lidl": {
    "ok": true,
-   "count": 206,
-   "sec": 3.7
+   "count": 197,
+   "sec": 2.8
   },
   "aldi": {
    "ok": true,
-   "count": 351,
-   "sec": 15.1
+   "count": 264,
+   "sec": 11.1
   },
   "penny": {
    "ok": true,
    "count": 766,
-   "sec": 12.3
+   "sec": 9.5
   },
   "metro": {
    "ok": true,
-   "count": 2007,
-   "sec": 60.5
+   "count": 1907,
+   "sec": 47.3
   },
   "dm": {
    "ok": true,
-   "count": 120,
-   "sec": 19.6,
-   "partial": "HTTP 429"
+   "count": 136,
+   "sec": 3.5
   },
   "prima": {
    "ok": true,
@@ -63,45 +62,45 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1680,
-   "sec": 357.5
+   "count": 1382,
+   "sec": 247.8
   }
  },
  "skipped": {
   "lidl:NonFood": 3,
   "lidl:P+F": 7,
-  "aldi:Otthon és a kertben": 71,
+  "aldi:Otthon és a kertben": 50,
   "aldi:Szabadidő": 39,
   "aldi:Kényelem és divat": 21,
   "aldi:Elektronika": 2,
   "penny:Non-Food": 39,
-  "metro:Nem élelmiszer": 486,
-  "metro:": 44
+  "metro:Nem élelmiszer": 463,
+  "metro:": 42
  },
  "aldiCats": {
-  "Hús, hal, felvágott": 20,
-  "Alkoholos italok": 34,
-  "Ünnepek": 48,
-  "Tejtermék, tojás": 22,
-  "Nassolnivalók": 33,
-  "Otthon és a kertben": 71,
-  "Háztartás": 13,
-  "Italok": 33,
-  "Szépség, egészség": 20,
-  "Fagyasztott élelmiszer": 9,
-  "Pékáru": 9,
-  "Alapvető élelmiszerek": 102,
+  "Háztartás": 7,
+  "Hús, hal, felvágott": 15,
+  "Alapvető élelmiszerek": 84,
+  "Ünnepek": 35,
+  "Tejtermék, tojás": 18,
+  "Szépség, egészség": 9,
+  "Alkoholos italok": 31,
+  "Otthon és a kertben": 50,
+  "Nassolnivalók": 21,
   "Szabadidő": 39,
+  "Italok": 22,
   "Kényelem és divat": 21,
+  "Fagyasztott élelmiszer": 6,
   "Elektronika": 2,
   "": 5,
+  "Pékáru": 8,
   "Zöldség, gyümölcs": 2,
   "Vegetáriánus & vegán": 1
  },
  "metroCats": {
-  "Élelmiszer": 1682,
-  "Nem élelmiszer": 824,
-  "": 44
+  "Élelmiszer": 1587,
+  "Nem élelmiszer": 796,
+  "": 42
  },
  "items": null
 }
