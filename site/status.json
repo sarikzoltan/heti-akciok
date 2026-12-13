@@ -1,17 +1,17 @@
 {
- "generated": "2026-12-12T20:57+01:00",
- "today": "2026-12-12",
- "count": 4817,
+ "generated": "2026-12-13T20:23+01:00",
+ "today": "2026-12-13",
+ "count": 4813,
  "perStore": {
   "prima": 172,
   "lidl": 208,
-  "aldi": 264,
-  "penny": 808,
-  "metro": 1907,
-  "dm": 136,
-  "spar": 243,
+  "aldi": 182,
+  "penny": 809,
+  "metro": 1988,
+  "dm": 132,
+  "spar": 246,
   "tesco": 333,
-  "auchan": 555,
+  "auchan": 552,
   "ross": 191
  },
  "links": {
@@ -31,27 +31,27 @@
   "lidl": {
    "ok": true,
    "count": 197,
-   "sec": 2.8
+   "sec": 6.2
   },
   "aldi": {
    "ok": true,
    "count": 264,
-   "sec": 11.1
+   "sec": 11.5
   },
   "penny": {
    "ok": true,
    "count": 766,
-   "sec": 9.5
+   "sec": 10.3
   },
   "metro": {
    "ok": true,
-   "count": 1907,
-   "sec": 47.3
+   "count": 1988,
+   "sec": 58.4
   },
   "dm": {
    "ok": true,
-   "count": 136,
-   "sec": 3.5
+   "count": 132,
+   "sec": 5.0
   },
   "prima": {
    "ok": true,
@@ -62,8 +62,8 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1382,
-   "sec": 247.8
+   "count": 1383,
+   "sec": 356.0
   }
  },
  "skipped": {
@@ -74,8 +74,8 @@
   "aldi:Kényelem és divat": 21,
   "aldi:Elektronika": 2,
   "penny:Non-Food": 39,
-  "metro:Nem élelmiszer": 463,
-  "metro:": 42
+  "metro:Nem élelmiszer": 486,
+  "metro:": 43
  },
  "aldiCats": {
   "Háztartás": 7,
@@ -98,9 +98,9 @@
   "Vegetáriánus & vegán": 1
  },
  "metroCats": {
-  "Élelmiszer": 1587,
-  "Nem élelmiszer": 796,
-  "": 42
+  "Élelmiszer": 1717,
+  "Nem élelmiszer": 822,
+  "": 43
  },
  "items": null
 }
