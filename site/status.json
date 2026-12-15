@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-15T19:29+01:00",
+ "generated": "2026-12-15T19:41+01:00",
  "today": "2026-12-15",
- "count": 5420,
+ "count": 5422,
  "perStore": {
   "muller": 66,
   "prima": 172,
   "lidl": 301,
   "aldi": 287,
   "penny": 717,
-  "metro": 1915,
+  "metro": 1917,
   "dm": 94,
   "spar": 234,
   "tesco": 334,
@@ -32,27 +32,29 @@
   "lidl": {
    "ok": true,
    "count": 301,
-   "sec": 5.4
+   "sec": 7.3
   },
   "aldi": {
    "ok": true,
    "count": 369,
-   "sec": 16.4
+   "sec": 15.5
   },
   "penny": {
-   "ok": true,
-   "count": 681,
-   "sec": 10.7
+   "ok": false,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.penny.hu/api/product-discovery/categories/oesszes-ajanlat-99000000/products?page=0&pageSize=100",
+   "sec": 0.9,
+   "fallback": 681
   },
   "metro": {
    "ok": true,
-   "count": 1915,
-   "sec": 62.0
+   "count": 1917,
+   "sec": 61.5
   },
   "dm": {
-   "ok": true,
-   "count": 94,
-   "sec": 2.8
+   "ok": false,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://product-search.services.dmtech.com/hu/search/static?pageSize=60&currentPage=0&query=%2A&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
+   "sec": 0.7,
+   "fallback": 94
   },
   "muller": {
    "ok": true,
@@ -453,7 +455,7 @@
   "arfigyelo": {
    "ok": true,
    "count": 1913,
-   "sec": 354.1
+   "sec": 286.5
   }
  },
  "skipped": {
@@ -463,9 +465,8 @@
   "aldi:Szabadidő": 38,
   "aldi:Kényelem és divat": 30,
   "aldi:Elektronika": 4,
-  "penny:Non-Food": 39,
   "metro:": 120,
-  "metro:Nem élelmiszer": 442
+  "metro:Nem élelmiszer": 446
  },
  "aldiCats": {
   "Háztartás": 21,
@@ -489,8 +490,8 @@
   "Állateledel és felszerelés": 8
  },
  "metroCats": {
-  "Élelmiszer": 1601,
-  "Nem élelmiszer": 767,
+  "Élelmiszer": 1603,
+  "Nem élelmiszer": 771,
   "": 120
  },
  "items": null
