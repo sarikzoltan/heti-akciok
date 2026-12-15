@@ -1,0 +1,43 @@
+{
+ "items": [
+  {"s": "lidl", "n": "Lavazza Crema e Gusto szemes kávé", "q": "1 kg", "p": 5999, "o": 8999, "vf": "2026-12-15", "vt": "2026-12-21"},
+  {"s": "aldi", "n": "Tchibo Barista szemes kávé", "q": "1 kg", "p": 6499, "vf": "2026-12-15", "vt": "2026-12-21"},
+  {"s": "penny", "n": "Jacobs Krönung őrölt kávé", "q": "250 g", "p": 1499, "o": 1999, "vf": "2026-12-15", "vt": "2026-12-21"},
+  {"s": "spar", "n": "Nescafé Classic instant kávé", "q": "200 g", "p": 2999, "o": 3499},
+  {"s": "tesco", "n": "Tejeskávé ital Jacobs", "q": "250 ml", "p": 499},
+  {"s": "metro", "n": "Kávékapszula Nespresso kompatibilis", "q": "10 db", "p": 1290, "o": 1890},
+  {"s": "dm", "n": "Lenor öblítő Gold Orchid", "q": "1,2 l", "p": 1899, "o": 2499},
+  {"s": "ross", "n": "Silan öblítő koncentrátum", "q": "1,1 l", "p": 1199},
+  {"s": "muller", "n": "20% kedvezmény minden LENOR öblítőre", "q": "", "p": null, "deal": true},
+  {"s": "auchan", "n": "Milka tejcsokoládé mogyorós", "q": "100 g", "p": 449, "o": 599},
+  {"s": "lidl", "n": "Milka Oreo tejcsokoládé", "q": "100 g", "p": 499},
+  {"s": "aldi", "n": "Coca-Cola Zero", "q": "1,75 l", "p": 549, "o": 749, "next": true, "vf": "2026-12-22", "vt": "2026-12-28"},
+  {"s": "prima", "n": "Törley Muscosecco pezsgő", "q": "0,75 l", "p": 1349, "o": 1899},
+  {"s": "spar", "n": "Pick szalámi", "q": "100 g", "p": 899, "o": 1199},
+  {"s": "aldi", "n": "Pick téliszalámi", "q": "", "p": 2199}
+ ],
+ "cases": [
+  {"name": "két szó, szókezdet", "rule": {"term": "szemes kávé"}, "expect": ["Lavazza Crema e Gusto szemes kávé", "Tchibo Barista szemes kávé"]},
+  {"name": "ékezet nélkül", "rule": {"term": "szemes kave"}, "expect": ["Lavazza Crema e Gusto szemes kávé", "Tchibo Barista szemes kávé"]},
+  {"name": "szókezdet: tejeskávé nem kávé", "rule": {"term": "kávé", "excl": ["kapszula", "instant"]}, "expect": ["Lavazza Crema e Gusto szemes kávé", "Tchibo Barista szemes kávé", "Jacobs Krönung őrölt kávé", "Kávékapszula Nespresso kompatibilis"]},
+  {"name": "kizárás szókezdetre", "rule": {"term": "kávé", "excl": ["kávékapszula", "instant", "szemes"]}, "expect": ["Jacobs Krönung őrölt kávé"]},
+  {"name": "max ár", "rule": {"term": "kávé", "max": 3000}, "expect": ["Jacobs Krönung őrölt kávé", "Nescafé Classic instant kávé", "Kávékapszula Nespresso kompatibilis"]},
+  {"name": "min kedvezmény", "rule": {"term": "kávé", "minpct": 30}, "expect": ["Lavazza Crema e Gusto szemes kávé", "Kávékapszula Nespresso kompatibilis"]},
+  {"name": "boltok", "rule": {"term": "kávé", "stores": ["lidl", "penny"]}, "expect": ["Lavazza Crema e Gusto szemes kávé", "Jacobs Krönung őrölt kávé"]},
+  {"name": "VAGY és százalékos akció", "rule": {"term": "Lenor | Silan"}, "expect": ["Lenor öblítő Gold Orchid", "Silan öblítő koncentrátum", "20% kedvezmény minden LENOR öblítőre"]},
+  {"name": "százalékos akció min. kedvezménnyel", "rule": {"term": "lenor", "minpct": 22}, "expect": ["Lenor öblítő Gold Orchid"]},
+  {"name": "pontos kifejezés", "rule": {"term": "\"milka tejcsokoládé\""}, "expect": ["Milka tejcsokoládé mogyorós"]},
+  {"name": "két szó tetszőleges sorrendben", "rule": {"term": "tejcsokoládé milka"}, "expect": ["Milka tejcsokoládé mogyorós", "Milka Oreo tejcsokoládé"]},
+  {"name": "kötőjeles név", "rule": {"term": "cola"}, "expect": ["Coca-Cola Zero"]},
+  {"name": "bolt neve is kereshető", "rule": {"term": "pezsgő prima"}, "expect": ["Törley Muscosecco pezsgő"]},
+  {"name": "szalámi: téliszalámi nem", "rule": {"term": "szalámi"}, "expect": ["Pick szalámi"]},
+  {"name": "üres feltétel semmit", "rule": {"term": "  "}, "expect": []},
+  {"name": "kizárás kifejezéssel", "rule": {"term": "kávé", "excl": ["\"szemes kávé\""]}, "expect": ["Jacobs Krönung őrölt kávé", "Nescafé Classic instant kávé", "Kávékapszula Nespresso kompatibilis"]}
+ ],
+ "issues": [
+  {"title": "Figyelés: szemes kávé", "body": "max ár: 3 000 Ft\nboltok: Lidl, aldi; Penny\nkizár: kapszula, \"instant kávé\"\nmin kedvezmény: 25%", "expect": {"term": "szemes kávé", "alts": [{"w": ["szemes", "kave"], "ph": []}], "max": 3000, "minpct": 25, "stores": ["aldi", "lidl", "penny"], "excl": ["kapszula", "instant kave"]}},
+  {"title": "figyeles: Lenor | \"Silan öblítő\"", "body": "### Max ár (Ft)\n\n2500\n\n### Min. kedvezmény (%)\n\n_No response_\n\n### Boltok\n\nrossmann, dm, müller\n\n### Kizárt szavak\n\nbaba, „utántöltő”", "expect": {"term": "Lenor | \"Silan öblítő\"", "alts": [{"w": ["lenor"], "ph": []}, {"w": [], "ph": ["silan oblito"]}], "max": 2500, "minpct": null, "stores": ["dm", "muller", "ross"], "excl": ["baba", "utantolto"]}},
+  {"title": "Figyelés:   ", "body": "", "expect": {"term": "", "alts": [], "max": null, "minpct": null, "stores": [], "excl": []}},
+  {"title": "Figyelés: tej", "body": "### Boltok\n\n_No response_\n\n### Kizárt szavak\n\nkakaó", "expect": {"term": "tej", "alts": [{"w": ["tej"], "ph": []}], "max": null, "minpct": null, "stores": [], "excl": ["kakao"]}}
+ ]
+}
