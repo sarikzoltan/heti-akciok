@@ -1,0 +1,39 @@
+name: Figyelés (e-mail értesítés)
+description: E-mailt kapsz, ha a keresett termék valamelyik boltban akciós lesz.
+title: "Figyelés: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **A címben a „Figyelés:” után add meg, mit figyeljek.** Szókezdetre keres, ékezet nélkül is jó.
+        - `szemes kávé` – mindkét szó szerepeljen
+        - `Lenor | Silan` – bármelyik (VAGY)
+        - `"Milka tejcsokoládé"` – idézőjelben pontos kifejezés
+
+        Mentés után egy percen belül megjön a visszaigazolás a mostani találatokkal, utána minden reggel csak az újak
+        (új akció, új időszak, vagy olcsóbb lett). A feltételek az issue szerkesztésével módosíthatók; a figyelés
+        leállításához zárd le az issue-t.
+  - type: input
+    id: max_ar
+    attributes:
+      label: Max ár (Ft)
+      description: Csak ennél nem drágább ajánlat számít. Üresen hagyható.
+      placeholder: "3000"
+  - type: input
+    id: min_kedvezmeny
+    attributes:
+      label: Min. kedvezmény (%)
+      description: Csak legalább ekkora kedvezmény számít. Üresen hagyható.
+      placeholder: "25"
+  - type: input
+    id: boltok
+    attributes:
+      label: Boltok
+      description: "Vesszővel elválasztva (lidl, aldi, penny, metro, prima, spar, tesco, auchan, rossmann, dm, müller). Üresen: mind."
+      placeholder: lidl, aldi
+  - type: input
+    id: kizar
+    attributes:
+      label: Kizárt szavak
+      description: Ha ezek valamelyike szerepel a termék nevében, nem számít találatnak. Vesszővel elválasztva.
+      placeholder: kapszula, "instant kávé"
