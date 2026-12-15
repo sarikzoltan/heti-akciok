@@ -76,9 +76,9 @@ def matches(rule, items):
         if not rule["words"] or not all(has(w) for w in rule["words"]): continue
         if any(x and has(x) for x in rule["excl"]): continue
         if rule["stores"] and d["s"] not in rule["stores"]: continue
-        if rule["max"] and d["p"] > rule["max"]: continue
+        if rule["max"] and d["p"] and d["p"] > rule["max"]: continue
         out.append(d)
-    out.sort(key=lambda d: (d.get("next", False), d["p"]))
+    out.sort(key=lambda d: (d.get("next", False), d.get("deal", False), d["p"] or 0))
     return out
 
 
@@ -87,6 +87,11 @@ def key(d):
 
 
 def row(d):
+    if d.get("deal"):
+        when = f"–{hu_date(d.get('vt'))}" if d.get("vt") else ""
+        m = re.match(r"(\d+)%\s*kedvezmény\s*(.*)", d["n"])
+        pct, what = (f"**−{m[1]}%**", m[2]) if m else ("**akció**", d["n"])
+        return f"| {STORES.get(d['s'], d['s'])} | {what.replace('|', '/')} | {pct} | {when} |  |"
     name = d["n"] + (f" ({d['q']})" if d.get("q") else "")
     old = f"~~{ft(d['o'])}~~ " if d.get("o") else ""
     pct = f" (−{round((1 - d['p'] / d['o']) * 100)}%)" if d.get("o") else ""
@@ -109,7 +114,12 @@ def main():
     if not TOKEN:
         sys.exit("Nincs GITHUB_TOKEN")
     with open(DATA, encoding="utf-8") as f:
-        items = json.load(f)["items"]
+        data = json.load(f)
+    items = data["items"]
+    # márkaszintű százalékos kedvezmények (pl. Müller): árnélküli "tételek"
+    for s, st in ((data.get("meta") or {}).get("status") or {}).items():
+        for x in (st or {}).get("deals") or []:
+            items.append({"s": s, "n": x["t"], "q": "", "p": None, "vf": x.get("vf"), "vt": x.get("vt"), "deal": True})
     issues = [i for i in gh("GET", API + "/issues", params={"state": "open", "per_page": 100}).json()
               if "pull_request" not in i and i["user"]["login"].lower() == OWNER and re.match(r"\s*figyel[eé]s\s*:", i["title"], re.I)]
     print(f"{len(issues)} figyelés")

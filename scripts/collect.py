@@ -312,9 +312,11 @@ def manual():
         for d in doc.get("items") or []:
             if d.get("vt") and d["vt"] < TODAY.isoformat(): continue
             x = item(s, d["n"], d.get("q", ""), d["p"], d.get("o"), cat=d.get("c") or guess_cat(d["n"]), unit=d.get("u", ""),
-                     cond=d.get("k", ""), vf=d.get("vf"), vt=d.get("vt"), src=d.get("src") or "manual", up=d.get("up"))
+                     cond=d.get("k", ""), vf=d.get("vf"), vt=d.get("vt"), src=d.get("src") or doc.get("src") or "manual", up=d.get("up"))
             if x: out.append(x); live += 1
-        status[s] = {"ok": True, "count": live, "manual": True, "updated": doc.get("updated"), "total": len(doc.get("items") or [])}
+        deals = [x for x in doc.get("deals") or [] if not x.get("vt") or x["vt"] >= TODAY.isoformat()]
+        status[s] = {"ok": True, "count": live, "manual": True, "updated": doc.get("updated"), "total": len(doc.get("items") or []),
+                     **({"deals": deals} if deals else {})}
     return out
 
 # ---------- METRO ----------
@@ -449,7 +451,7 @@ def flyer_links():
     links.setdefault("auchan", "https://auchan.hu/katalogusok")
     links.update({"lidl": "https://www.lidl.hu/c/szorolap/s10013623", "aldi": "https://www.aldi.hu/ajanlatok",
                   "penny": "https://www.penny.hu/ajanlatok", "metro": "https://www.metro.hu/ajanlataink/katalogusok", "prima": "https://www.prima.hu/aktualis-ajanlataink/", "ross": "https://www.rossmann.hu", "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
-                  "muller": "https://www.mueller.hu"})
+                  "muller": "https://www.mueller.co.hu/prospektusok/"})
     return links
 
 # ---------- összefésülés ----------
