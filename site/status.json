@@ -1,17 +1,18 @@
 {
- "generated": "2026-12-14T22:25+01:00",
- "today": "2026-12-14",
- "count": 5412,
+ "generated": "2026-12-15T18:22+01:00",
+ "today": "2026-12-15",
+ "count": 5417,
  "perStore": {
+  "muller": 66,
   "prima": 172,
   "lidl": 301,
-  "aldi": 283,
-  "penny": 720,
-  "metro": 1973,
+  "aldi": 287,
+  "penny": 717,
+  "metro": 1912,
   "dm": 94,
-  "spar": 241,
-  "tesco": 333,
-  "auchan": 548,
+  "spar": 234,
+  "tesco": 334,
+  "auchan": 553,
   "ross": 747
  },
  "links": {
@@ -25,33 +26,422 @@
   "prima": "https://www.prima.hu/aktualis-ajanlataink/",
   "ross": "https://www.rossmann.hu",
   "dm": "https://www.dm.hu/search?query=*&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
-  "muller": "https://www.mueller.hu"
+  "muller": "https://www.mueller.co.hu/prospektusok/"
  },
  "status": {
   "lidl": {
    "ok": true,
    "count": 301,
-   "sec": 4.2
+   "sec": 6.8
   },
   "aldi": {
    "ok": true,
-   "count": 365,
-   "sec": 14.3
+   "count": 369,
+   "sec": 15.7
   },
   "penny": {
    "ok": true,
-   "count": 682,
-   "sec": 8.6
+   "count": 681,
+   "sec": 11.1
   },
   "metro": {
    "ok": true,
-   "count": 1973,
-   "sec": 51.9
+   "count": 1912,
+   "sec": 63.7
   },
   "dm": {
    "ok": true,
    "count": 94,
-   "sec": 2.4
+   "sec": 2.8
+  },
+  "muller": {
+   "ok": true,
+   "count": 66,
+   "manual": true,
+   "updated": "2026-12-15",
+   "total": 66,
+   "deals": [
+    {
+     "t": "20% kedvezmény minden SEEBERGER termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény a 120, 200 és 300 g-os LINDT HOCHFEIN pralinéra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden LENOR öblítőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden LA RIVE illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden 250 ml-es PALMOLIVE NATURAL tusfürdőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden THE SILKY WAY termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden ONE AVENUE illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden DAVID BECKHAM illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden CHEVIGNON illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden BETTY BARCLAY illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden BESPOKE illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden ADIDAS VIBES illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden S.OLIVER illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "50% kedvezmény minden JENNIFER LOPEZ illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden MISS KAY illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden JEANNE ARTHES illatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden sminkbőröndre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden MAX FACTOR dekorkozmetikai termékre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden MISS SPORTY dekorkozmetikai termékre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden RIMMEL dekorkozmetikai termékre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden KISS műkörömre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden MAYBELLINE NEW YORK dekorkozmetikai termékre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden ESSIE termékre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden L'ORÉAL PARIS dekorkozmetikai termékre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden SO BIO LIFT GRENADE gránátalmás arcápoló termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden TERRA NATURI arcápolási termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden LA CURE BEAUTÉ arcápolási termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden MAGYAR MÉZ MANUFAKTÚRA termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény a TÖVISKERTEM termékekre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden MAG-MAXX termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden CHOCOME termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden GRAPOILA olajra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden ACTIVÉ shake-re",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden KHADI hajfestékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden cserélhetőfejű GILLETTE VENUS borotvára",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden CV arc- vagy szemmaszkra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden 7TH HEAVEN arcmaszkra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény minden FASHI, HUGO FROSCH, GRÜNSPECHT, SÄNGER és FEHN melegítőpalackra és -párnára",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden 30 ml-es L'ORÉAL AGE PERFECT szérumra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 200 ml-es NIVEA arctisztító vízre, tejre vagy arctisztító kendőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden DR. PAW PAW termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 50 ml-es L'ORÉAL MEN EXPERT arcápolóra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 5-10 darabos ORAL-B elektromos fogkefe pótfejre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 500 ml-es LISTERINE szájvízre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden 75 ml-es SENSIDENT fogkrémre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden COSMEA tisztasági betétre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 28-40 darabos DUCHESSE tisztasági betétre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden DUREX óvszerre és síkosítóra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 120 darabos SOFTSTAR nedves toalettpapírra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden DUCHESSE kozmetikai kendőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden TAFT hővédő sprayre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden PLANTUR 21 és 39 hajápoló termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden ALPECIN hajápoló termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 150-250 ml-es GOT2B hajformázó termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "30% kedvezmény az AVEO PROFESSIONAL multistylerre vagy hajszárítóra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden FLORE CONFECTIONERY termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 950-1350 g-os HARIBO dobozos gumicukorra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden DOPPELHERZ magnéziumra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden 100-200 g-os MÜLLER'S TEESTUBE teára",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden GAL A-, B-, C-, D-vitaminra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden WHISKAS és DREAMIES 180 g-os jutalomfalatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden dobozos BEAUTY BABY törlőkendőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "25% kedvezmény minden FIDELIO madáreledelre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 8IN1 jutalomfalatra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 144-240 darabos PAMPERS nedves törlőkendőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden LORENZ CRUNCHIPS-re",
+     "vf": "2026-12-14",
+     "vt": "2026-12-31"
+    },
+    {
+     "t": "15% kedvezmény a MOGYI 3×100 g popcornra, kesudióra, Caramoonra, Crasssh! hagymás-tejfölös ízűre és a sós mandulára",
+     "vf": "2026-12-14",
+     "vt": "2026-12-31"
+    },
+    {
+     "t": "25% kedvezmény minden FIRE MAX termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-31"
+    },
+    {
+     "t": "25% kedvezmény minden 24-120 darabos fehér BELLA CASA teamécsesre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-31"
+    },
+    {
+     "t": "30% kedvezmény minden WELLA SP és WELLA DELUXE hajápoló termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-31"
+    },
+    {
+     "t": "15% kedvezmény minden AROMAX illóolajra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden 225 ml-es DUSCHDAS tusfürdőre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "15% kedvezmény minden MOGYI Mexicornra, 150 g-os sós mogyoróra és Caramoon sós karamellára",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden 90-100 g-os MILKA táblás csokoládéra",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény minden ROYAL PATÉ prémium libamáj termékre",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    },
+    {
+     "t": "20% kedvezmény a karácsonyi dekorációs termékekre és sütési kiegészítőkre (a kasszánál)",
+     "vf": "2026-12-14",
+     "vt": "2026-12-20"
+    }
+   ]
   },
   "prima": {
    "ok": true,
@@ -62,8 +452,8 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1916,
-   "sec": 251.8
+   "count": 1913,
+   "sec": 312.9
   }
  },
  "skipped": {
@@ -74,16 +464,16 @@
   "aldi:Kényelem és divat": 30,
   "aldi:Elektronika": 4,
   "penny:Non-Food": 39,
-  "metro:Nem élelmiszer": 476,
-  "metro:": 59
+  "metro:": 122,
+  "metro:Nem élelmiszer": 443
  },
  "aldiCats": {
   "Háztartás": 21,
-  "Hús, hal, felvágott": 24,
-  "Alapvető élelmiszerek": 117,
+  "Hús, hal, felvágott": 25,
+  "Alapvető élelmiszerek": 118,
   "Ünnepek": 35,
   "Tejtermék, tojás": 21,
-  "Szépség, egészség": 17,
+  "Szépség, egészség": 18,
   "Alkoholos italok": 32,
   "Otthon és a kertben": 60,
   "Nassolnivalók": 35,
@@ -92,16 +482,16 @@
   "Kényelem és divat": 30,
   "Fagyasztott élelmiszer": 6,
   "Elektronika": 4,
-  "": 8,
+  "": 9,
   "Pékáru": 11,
   "Zöldség, gyümölcs": 2,
   "Vegetáriánus & vegán": 1,
   "Állateledel és felszerelés": 8
  },
  "metroCats": {
-  "Élelmiszer": 1658,
-  "Nem élelmiszer": 802,
-  "": 59
+  "Élelmiszer": 1598,
+  "Nem élelmiszer": 768,
+  "": 122
  },
  "items": null
 }
