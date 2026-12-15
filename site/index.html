@@ -441,7 +441,7 @@ rl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();st
 
 // ---------- Figyelőlista (böngészőben mentve + e-mailes értesítés GitHubon) ----------
 const GH='sarikzoltan/heti-akciok';
-let WL=[],DEALS=[],WMK=new Map(),GHW=null,GHERR='',wEdit=null;
+let WL=[],DEALS=[],WMK=new Map(),GHW=null,GHERR='',wEdit=null,wPend=0,wPendT='',wLast=0;
 const wStoresSel=new Set();
 try{const v=JSON.parse(localStorage.getItem('akciok-figyelo')||'[]');if(Array.isArray(v))WL=v.filter(x=>x&&typeof x.term==='string')}catch(e){}
 const wSave=()=>{try{localStorage.setItem('akciok-figyelo',JSON.stringify(WL))}catch(e){}};
@@ -461,9 +461,9 @@ function wMailUrl(w){const p=new URLSearchParams({template:'figyeles.yml',title:
  return `https://github.com/${GH}/issues/new?`+p.toString()}
 const wSame=(a,b)=>wFold(a).replace(/\s+/g,' ').trim()===wFold(b).replace(/\s+/g,' ').trim();
 function wIssueOf(w){return (GHW||[]).find(i=>wSame(i.rule.term,w.term))}
-async function wLoadGH(force){const ck='akciok-gh-figyeles';
- if(!force){try{const c=JSON.parse(sessionStorage.getItem(ck)||'null');if(c&&Date.now()-c.t<300000){GHW=c.v;return}}catch(e){}}
- try{const r=await fetch(`https://api.github.com/repos/${GH}/issues?state=open&per_page=100&creator=${GH.split('/')[0]}`,{headers:{Accept:'application/vnd.github+json'}});
+async function wLoadGH(force){const ck='akciok-gh-figyeles';wLast=Date.now();
+ if(!force){try{const c=JSON.parse(sessionStorage.getItem(ck)||'null');if(c&&Date.now()-c.t<120000){GHW=c.v;return}}catch(e){}}
+ try{const r=await fetch(`https://api.github.com/repos/${GH}/issues?state=open&per_page=100&creator=${GH.split('/')[0]}&_=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
   if(!r.ok)throw new Error(r.status===403?'a GitHub most túl sok kérést kapott, pár perc múlva újra megy':'HTTP '+r.status);
   const a=await r.json();GHW=a.filter(i=>!i.pull_request&&/^\s*figyel[eé]s\s*:/i.test(i.title||'')).map(i=>({n:i.number,url:i.html_url,comments:i.comments,rule:wParseIssue(i),title:i.title,body:i.body||''}));GHERR='';
   try{sessionStorage.setItem(ck,JSON.stringify({t:Date.now(),v:GHW}))}catch(e){}}
@@ -484,7 +484,7 @@ function wAdd(mail){const r=wFormRule();if(!r.alts.length){$('wt').focus();$('wp
  w.seen=wFind(wRule(w)).map(wKey);wSave();wRecalc();wFill(null);wList();grid();const iss=wIssueOf(w);
  $('wmsg').innerHTML=mail?(iss?`Ehhez már fut e-mailes figyelés: a megnyílt GitHub-bejegyzésben a szerkesztéssel („…” → Edit) módosíthatod a feltételeit.`:`Megnyílt a GitHub kitöltött űrlapja: nyomd meg alul a <b>Create</b> gombot. Egy percen belül megjön az első e-mail a mostani találatokkal.`)
   :`Elmentve: „${esc(w.term)}”.`+(iss?' Az e-mailes figyelés feltételeit a GitHubon kell külön módosítani.':'');$('wmsg').hidden=false;
- if(mail){window.open(iss?iss.url:wMailUrl(w),'_blank','noopener');setTimeout(()=>wLoadGH(true).then(wList),20000)}}
+ if(mail){window.open(iss?iss.url:wMailUrl(w),'_blank','noopener');wPend=Date.now();wPendT=w.term}}
 function wList(){const ul=$('wlist');
  if(!WL.length){ul.innerHTML='<p class="d">Még nincs figyelésed. Írd be fent, mit keresel, és mentsd el: a listád ebben a böngészőben marad, és jelezzük, ha új akció jelenik meg rá.</p>';}
  else ul.innerHTML=WL.map(w=>{const r=wRule(w),ds=wDesc(r),f=w._f||[],best=f.find(d=>d.p&&!d.next),iss=wIssueOf(w);
@@ -505,6 +505,9 @@ function wApply(r,label,noScroll){st.w=r;st.wl=label;st.q='';$('q').value='';st.
  if(!noScroll){const m=document.querySelector('.main');window.scrollTo({top:m.getBoundingClientRect().top+scrollY-(innerWidth>900?ctl.offsetHeight:0)-8})}}
 window.addEventListener('hashchange',()=>{const hw=(location.hash.match(/^#figyeles=(.*)$/)||[])[1];if(!hw||!D.length)return;let t=hw;try{t=decodeURIComponent(hw)}catch(e){}const w=WL.find(x=>wSame(x.term,t));wApply(w?wRule(w):wMakeRule(t),t)});
 $('watch').onclick=wOpen;
+// ha a GitHub-űrlapról visszatér: frissítjük az e-mailes figyelések listáját (a mentés utáni néhány percben)
+const wBack=()=>{if(document.visibilityState==='visible'&&wPend&&Date.now()-wPend<600000&&Date.now()-wLast>5000){try{sessionStorage.removeItem('akciok-gh-figyeles')}catch(e){}wLoadGH(true).then(()=>{wList();if(GHW&&GHW.some(i=>wSame(i.rule.term,wPendT)))wPend=0})}};
+window.addEventListener('focus',wBack);document.addEventListener('visibilitychange',wBack);
 $('wclose').onclick=()=>$('wdlg').close();
 $('wdlg').addEventListener('click',e=>{if(e.target===$('wdlg'))$('wdlg').close()});
 ['wt','wmax','wmin','wex'].forEach(id=>$(id).addEventListener('input',wPrev));
@@ -513,7 +516,7 @@ $('wsave').onclick=()=>wAdd(false);$('wmailbtn').onclick=()=>wAdd(true);$('wcanc
 $('wt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wAdd(false)}});
 $('wdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
  if(ds.wshow){const w=WL.find(x=>x.id===ds.wshow);if(!w)return;w.seen=(w._f||[]).map(wKey);wSave();wRecalc();$('wdlg').close();wApply(wRule(w),w.term);return}
- if(ds.wmail){const w=WL.find(x=>x.id===ds.wmail);if(w){window.open(wMailUrl(w),'_blank','noopener');$('wmsg').innerHTML='Megnyílt a GitHub kitöltött űrlapja: nyomd meg alul a <b>Create</b> gombot. Egy percen belül megjön az első e-mail a mostani találatokkal.';$('wmsg').hidden=false;setTimeout(()=>wLoadGH(true).then(wList),20000)}return}
+ if(ds.wmail){const w=WL.find(x=>x.id===ds.wmail);if(w){window.open(wMailUrl(w),'_blank','noopener');$('wmsg').innerHTML='Megnyílt a GitHub kitöltött űrlapja: nyomd meg alul a <b>Create</b> gombot. Egy percen belül megjön az első e-mail a mostani találatokkal.';$('wmsg').hidden=false;wPend=Date.now();wPendT=w.term}return}
  if(ds.wedit){const w=WL.find(x=>x.id===ds.wedit);if(w){wFill(w);$('wt').focus()}return}
  if(ds.wdel){const w=WL.find(x=>x.id===ds.wdel);if(!w)return;const iss=wIssueOf(w);
   WL=WL.filter(x=>x!==w);wSave();wRecalc();wList();grid();
