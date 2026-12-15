@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-15T18:22+01:00",
+ "generated": "2026-12-15T19:29+01:00",
  "today": "2026-12-15",
- "count": 5417,
+ "count": 5420,
  "perStore": {
   "muller": 66,
   "prima": 172,
   "lidl": 301,
   "aldi": 287,
   "penny": 717,
-  "metro": 1912,
+  "metro": 1915,
   "dm": 94,
   "spar": 234,
   "tesco": 334,
@@ -32,22 +32,22 @@
   "lidl": {
    "ok": true,
    "count": 301,
-   "sec": 6.8
+   "sec": 5.4
   },
   "aldi": {
    "ok": true,
    "count": 369,
-   "sec": 15.7
+   "sec": 16.4
   },
   "penny": {
    "ok": true,
    "count": 681,
-   "sec": 11.1
+   "sec": 10.7
   },
   "metro": {
    "ok": true,
-   "count": 1912,
-   "sec": 63.7
+   "count": 1915,
+   "sec": 62.0
   },
   "dm": {
    "ok": true,
@@ -453,7 +453,7 @@
   "arfigyelo": {
    "ok": true,
    "count": 1913,
-   "sec": 312.9
+   "sec": 354.1
   }
  },
  "skipped": {
@@ -464,8 +464,8 @@
   "aldi:Kényelem és divat": 30,
   "aldi:Elektronika": 4,
   "penny:Non-Food": 39,
-  "metro:": 122,
-  "metro:Nem élelmiszer": 443
+  "metro:": 120,
+  "metro:Nem élelmiszer": 442
  },
  "aldiCats": {
   "Háztartás": 21,
@@ -489,9 +489,9 @@
   "Állateledel és felszerelés": 8
  },
  "metroCats": {
-  "Élelmiszer": 1598,
-  "Nem élelmiszer": 768,
-  "": 122
+  "Élelmiszer": 1601,
+  "Nem élelmiszer": 767,
+  "": 120
  },
  "items": null
 }
