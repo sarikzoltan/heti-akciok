@@ -1,0 +1,27 @@
+name: teszt
+# A figyelő tesztjei: Python-egységtesztek, az oldal szabályának tesztje ugyanazokkal az esetekkel,
+# és a valós adaton futó Python–oldal összevetés.
+on:
+  push:
+    paths: ["scripts/watch.py", "site/index.html", "tests/**", ".github/workflows/teszt.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  teszt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: pip install -q requests==2.32.3
+      - name: Python-egységtesztek
+        run: python -m unittest discover -s tests -v
+      - name: Az oldal szabálya (közös esetek)
+        run: node tests/test_matcher.mjs
+      - name: Python és oldal összevetése valós adaton
+        run: python tests/parity_live.py
