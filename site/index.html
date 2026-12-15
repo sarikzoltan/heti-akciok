@@ -99,7 +99,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 1
   <div class="wrap">
     <div class="row">
       <input id="q" type="search" placeholder="Keresés: tej, csirke, mosókapszula…" aria-label="Keresés">
-      <button class="chip" id="watch" type="button" title="E-mailt kapsz, ha a keresett termék valahol akciós lesz">🔔 Figyelés</button>
+      <button class="chip" id="watch" type="button" aria-haspopup="dialog" title="Figyelőlista: mentett keresések, új akciók jelzése, e-mailes értesítés">🔔 Figyelés</button>
       <select id="sort" aria-label="Rendezés">
         <option value="pct">Legnagyobb kedvezmény</option>
         <option value="p">Legolcsóbb elöl</option>
@@ -180,6 +180,74 @@ select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 1
 <button class="fab" id="fab" aria-label="Ugrás a bevásárlólistára"></button>
 
 <style>
+.wnb{background:#d4111c;color:#fff;border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:800}
+.card .hr{display:inline-flex;gap:6px;align-items:center}
+.wbell{font-size:15px;line-height:1}
+.wchip{display:inline-flex;align-items:center;gap:4px;background:var(--yelk);color:var(--ink);border-radius:999px;padding:2px 4px 2px 10px;font-weight:700}
+.wchip button{border:0;background:none;cursor:pointer;width:28px;height:28px;font-size:18px;color:inherit}
+#wdlg{width:min(720px,100vw - 24px);max-height:min(92svh,900px);border:1.5px solid var(--ink);border-radius:14px;padding:0;background:var(--card);color:var(--ink)}
+#wdlg::backdrop{background:rgba(0,0,0,.45)}
+#wdlg .wdh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--yel);color:#141414;padding:12px 16px}
+#wdlg .wdh h2{margin:0;font-size:22px;font-weight:800}
+#wdlg .wdh button{width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:inherit}
+#wdlg .wdb{padding:14px 16px 18px}
+#wdlg h3{font-size:16px;margin:18px 0 8px;font-weight:800}
+#wdlg h3:first-child{margin-top:0}
+#wdlg label{display:block;font-size:13.5px;font-weight:700}
+#wdlg input[type=text],#wdlg input:not([type]){display:block;width:100%;height:44px;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px;font-weight:400}
+#wdlg .wg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#wdlg .wstl{margin-top:10px}
+#wst{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#wst .chip{height:36px;font-size:13px}
+#wprev{margin:12px 0 0;font-size:14px;background:var(--chip);border-radius:10px;padding:10px 12px}
+#wprev ul{margin:6px 0 0;padding:0;list-style:none}#wprev li{margin:4px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#wprev .pr{font-size:17px;color:var(--red)}
+.wbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wbt button{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.wbt button+button{background:transparent;color:var(--ink)}
+#wmsg{margin:10px 0 0;font-size:14px;background:var(--yelk);border-radius:8px;padding:8px 10px}
+#wmsg a{color:inherit;font-weight:700}
+.wi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.wi .wh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
+.wi .wm{font-size:14px;margin-top:2px}
+.wa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wa button,.wa a{height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none}
+.wa a.on{border-color:#1a7f37;color:#1a7f37}
+.wa button:disabled{opacity:.45;cursor:default}
+#wdlg .d{font-size:13px;color:var(--soft)}
+#wdlg .er{color:var(--red)}
+#wdlg details{margin-top:12px;font-size:13.5px}#wdlg summary{cursor:pointer;font-weight:700}
+#wdlg code{background:var(--chip);border-radius:4px;padding:0 4px}
+@media(max-width:600px){#wdlg{width:100vw;max-width:100vw;max-height:100svh;height:100svh;border-radius:0;margin:0}#wdlg .wg{grid-template-columns:1fr}}
+</style>
+<dialog id="wdlg" aria-labelledby="wdt">
+  <div class="wdh"><h2 id="wdt">🔔 Figyelőlista</h2><button type="button" id="wclose" aria-label="Bezárás">×</button></div>
+  <div class="wdb">
+    <h3 id="wnh">Új figyelés</h3>
+    <label for="wt">Mit figyeljek?</label>
+    <input id="wt" type="text" autocomplete="off" placeholder="pl. szemes kávé   ·   Lenor | Silan   ·   &quot;Milka tejcsokoládé&quot;">
+    <div class="wg">
+      <label>Max ár (Ft)<input id="wmax" type="text" inputmode="numeric" placeholder="nincs"></label>
+      <label>Min. kedvezmény (%)<input id="wmin" type="text" inputmode="numeric" placeholder="nincs"></label>
+    </div>
+    <label class="wstl" for="wex">Kizárt szavak</label>
+    <input id="wex" type="text" autocomplete="off" placeholder="pl. kapszula, instant">
+    <div class="wstl"><label>Boltok <span class="d" style="font-weight:400">(ha egy sincs kijelölve: mind)</span></label><div id="wst"></div></div>
+    <div id="wprev" aria-live="polite"></div>
+    <div class="wbt"><button type="button" id="wsave">Mentés a listámra</button><button type="button" id="wmailbtn">Mentés + e-mail értesítés</button><button type="button" id="wcancel" hidden>Mégse</button></div>
+    <p id="wmsg" hidden aria-live="polite"></p>
+    <details><summary>Hogyan keres?</summary>
+      <p>Szókezdetre és ékezet nélkül is: a <code>kávé</code> megtalálja a „szemes kávé”-t és a „kávékapszulá”-t, de a „tejeskávé”-t nem. Több szó: mindegyiknek szerepelnie kell (<code>szemes kávé</code>). Függőleges vonal: bármelyik (<code>Lenor | Silan</code>). Idézőjel: pontos kifejezés (<code>"Milka tejcsokoládé"</code>). A bolt neve is kereshető (<code>pezsgő príma</code>).</p>
+      <p><b>Mentés a listámra:</b> a figyelés ebben a böngészőben marad; az oldalon 🔔 jelzi a figyelt termékeket, a gombon pedig az új találatok száma látszik. <b>E-mail értesítés:</b> megnyílik a GitHubon egy kitöltött űrlap; a „Create” után egy percen belül megjön az első e-mail a mostani találatokkal, utána minden reggel csak az újak (új akció, új időszak, vagy olcsóbb lett). Ehhez a GitHub-fiókoddal kell bejelentkezve lenned; a GitHub a fiókod e-mail-címére küldi a levelet.</p>
+    </details>
+    <h3>Figyeléseim</h3>
+    <div id="wlist"></div>
+    <h3>E-mailes figyelések</h3>
+    <div id="wgh"></div>
+  </div>
+</dialog>
+
+<style>
 .info{background:var(--chip);border-top:1px solid var(--line)}
 .info h2{font-size:24px;margin:0 0 14px;font-weight:800}
 .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
@@ -249,6 +317,37 @@ const MO=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.
 const dHu=iso=>{if(!iso)return'';const [y,m,d]=iso.split('-').map(Number);return `${MO[m-1]} ${d}.`};
 const range=(a,b)=>a&&b?(a.slice(5,7)===b.slice(5,7)?`${dHu(a)}–${+b.slice(8)}.`:`${dHu(a)}–${dHu(b)}`):a?`${dHu(a)}-tól`:b?`${dHu(b)}-ig`:'';
 const kOf=d=>d.s+'|'+d.n+'|'+d.q;
+/*WATCH-CORE*/
+// A figyelés szabálya: ugyanaz, mint a scripts/watch.py "közös szabály" része (a tests/ ellenőrzi).
+const WST={lidl:'Lidl',aldi:'Aldi',penny:'Penny',metro:'METRO',prima:'Príma',spar:'Spar',tesco:'Tesco',auchan:'Auchan',ross:'Rossmann',dm:'dm',muller:'Müller'};
+const wFold=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const wTokens=h=>h.match(/[\p{L}\p{N}]+/gu)||[];
+const wHas=(h,tk,x)=>x.includes(' ')?h.includes(x):tk.some(t=>t.startsWith(x));
+function wParseTerm(term){const alts=[];for(const part of String(term??'').split('|')){const ph=[];
+ const rest=part.replace(/["„”“]([^"„”“]+)["„”“]/g,(_,p)=>{p=wFold(p).replace(/\s+/g,' ').trim();if(p)ph.push(p);return ' '});
+ const w=wFold(rest).split(/[\s,;]+/).filter(Boolean);if(w.length||ph.length)alts.push({w,ph})}return alts}
+function wStoreKey(word){const w=wFold(word).trim();if(!w)return null;for(const k in WST){const n=wFold(WST[k]);if(w===k||w===n||(w.length>=3&&n.startsWith(w)))return k}return null}
+const wNum=v=>{const d=String(v??'').replace(/[^\d]/g,'');return d?parseInt(d,10):null};
+function wMakeRule(term,max,minpct,stores,excl){const ex=(excl||[]).map(x=>wFold(String(x)).trim().replace(/^["„”“]+|["„”“]+$/g,'').trim().replace(/\s+/g,' ')).filter(Boolean);
+ return{term:String(term??'').trim(),alts:wParseTerm(term),max:max||null,minpct:minpct||null,stores:[...new Set((stores||[]).filter(Boolean))].sort(),excl:ex}}
+const wSplitExcl=t=>(String(t??'').match(/["„“][^"„”“]+["”“]|[^,;]+/g)||[]).map(x=>x.trim()).filter(Boolean);
+const wPct=d=>{if(d.o&&d.p)return Math.round((1-d.p/d.o)*100);const m=d.deal?String(d.n||'').match(/^\s*(\d+)\s*%/):null;return m?+m[1]:0};
+const wHay=d=>wFold(`${d.n||''} ${d.q||''} ${WST[d.s]||d.s||''}`);
+function wMatch(r,d){if(!r.alts.length)return false;if(r.stores.length&&!r.stores.includes(d.s))return false;
+ if(r.max&&d.p&&d.p>r.max)return false;if(r.minpct&&wPct(d)<r.minpct)return false;
+ const h=d._wh||(d._wh=wHay(d)),tk=d._wt||(d._wt=wTokens(h));
+ if(!r.alts.some(a=>a.w.every(w=>wHas(h,tk,w))&&a.ph.every(p=>h.includes(p))))return false;
+ return !r.excl.some(x=>wHas(h,tk,x))}
+// GitHub-issue -> szabály (az űrlap "### Fejléc" részei vagy "kulcs: érték" sorok)
+function wBodyFields(body){const out={};let cur=null;for(const raw of String(body??'').split(/\r?\n/)){const line=raw.trim();
+ if(line.startsWith('### ')){cur=wFold(line.slice(4)).trim();continue}
+ if(cur!==null){if(!line)continue;if(line!=='_No response_'&&!(cur in out))out[cur]=line;cur=null;continue}
+ const m=line.match(/^([^:]{2,30}):\s*(.*)$/);if(m&&m[2].trim()){const k=wFold(m[1]).trim();if(!(k in out))out[k]=m[2].trim()}}return out}
+function wParseIssue(iss){const term=String(iss.title||'').replace(/^\s*figyel[eé]s\s*:\s*/i,'').trim();const f=wBodyFields(iss.body);
+ const get=(...ks)=>{for(const k in f)if(ks.some(x=>k.startsWith(x)))return f[k];return''};
+ const stores=get('bolt').split(/[,;\s]+/).filter(x=>x.trim()).map(wStoreKey);
+ return wMakeRule(term,wNum(get('max')),wNum(get('min')),stores,wSplitExcl(get('kizar','nem kell')))}
+/*/WATCH-CORE*/
 
 // egységár: {v, u}
 function upr(d){
@@ -260,7 +359,7 @@ function upr(d){
  const a=n*f[0];return a?{v:d.p/a,u:f[1]}:null}
 
 let D=[],META={};
-const st={q:'',stores:new Set(),cat:'',sort:'pct',nocard:false,onlyold:false,nxt:false,shown:120};
+const st={q:'',stores:new Set(),cat:'',sort:'pct',nocard:false,onlyold:false,nxt:false,shown:120,w:null,wl:''};
 let list={};
 try{const v=JSON.parse(localStorage.getItem('akciok-lista')||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))list=v}catch(e){}
 const save=()=>{try{localStorage.setItem('akciok-lista',JSON.stringify(list))}catch(e){}};
@@ -268,15 +367,16 @@ const byKey=()=>{const m=new Map();for(const d of D)m.set(kOf(d),d);return m};
 let IDX=new Map();
 
 function filtered(ignoreCat){const q=fold(st.q.trim());const words=q.split(/\s+/).filter(Boolean);
- return D.filter(d=>(st.nxt||!d.next)&&(!st.stores.size||st.stores.has(d.s))&&(ignoreCat||!st.cat||d.c===st.cat)&&(!st.nocard||!d.card)&&(!st.onlyold||d.o)&&(!words.length||words.every(w=>d._f.includes(w))))}
+ return D.filter(d=>(st.nxt||!d.next)&&(!st.stores.size||st.stores.has(d.s))&&(ignoreCat||!st.cat||d.c===st.cat)&&(!st.nocard||!d.card)&&(!st.onlyold||d.o)&&(!words.length||words.every(w=>d._f.includes(w)))&&(!st.w||wMatch(st.w,d)))}
 function stores(){const b=D.filter(d=>st.nxt||!d.next);$('stores').innerHTML=Object.keys(S).filter(k=>b.some(d=>d.s===k)).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${st.stores.has(k)}"><i style="width:10px;height:10px;border-radius:50%;background:${S[k].bg};box-shadow:inset 0 0 0 1.5px ${S[k].bd||S[k].bg}"></i>${S[k].n}<small>${b.filter(d=>d.s===k).length}</small></button>`).join('')}
 function cats(){const b=filtered(true);$('cats').innerHTML=`<button class="chip" data-c="" aria-pressed="${!st.cat}">Minden<small>${b.length}</small></button>`+Object.keys(C).map(k=>{const n=b.filter(d=>d.c===k).length;return n||st.cat===k?`<button class="chip" data-c="${k}" aria-pressed="${st.cat===k}">${C[k]}<small>${n}</small></button>`:''}).join('')}
 const SORT={pct:(x,y)=>y.pct-x.pct||y.sv-x.sv,p:(x,y)=>x.p-y.p,sv:(x,y)=>y.sv-x.sv||y.pct-x.pct,up:(x,y)=>(x._up?x._up.v:1e12)-(y._up?y._up.v:1e12),n:(x,y)=>x.n.localeCompare(y.n,'hu')};
 function card(d){const on=!!list[kOf(d)];const up=d._up&&d.u!=='/kg'?`${ft(d._up.v)}/${d._up.u}`:'';const vd=range(d.vf,d.vt);
- return `<article class="card"><div class="h">${badge(d.s)}${d.pct?`<span class="pct">−${d.pct}%</span>`:''}</div><div class="nm">${esc(d.n)}</div><div class="q">${esc(d.q)}${d.q?' · ':''}${C[d.c]||''}${up?`<br><span class="up">${up}</span>`:''}${vd?`<br><span class="vd${d.next?' nx':''}">${d.next?'Következő hét: ':''}${vd}</span>`:''}${d.k?`<br><span class="k">${esc(d.k)}</span>`:''}</div><div class="pb"><div><div class="now pr">${ft(d.p)}<small>${esc(d.u)}</small></div>${d.o?`<div class="was">${ft(d.o)}${esc(d.u)}</div>`:''}</div><button class="add" data-k="${esc(kOf(d))}" aria-pressed="${on}" aria-label="${on?'Levétel a listáról':'Listára'}: ${esc(d.n)}">${on?'✓':'+'}</button></div></article>`}
+ return `<article class="card"><div class="h">${badge(d.s)}<span class="hr">${WMK.has(kOf(d))?`<span class="wbell" title="Figyelt: ${esc(WMK.get(kOf(d)))}" aria-label="Figyelt termék">🔔</span>`:''}${d.pct?`<span class="pct">−${d.pct}%</span>`:''}</span></div><div class="nm">${esc(d.n)}</div><div class="q">${esc(d.q)}${d.q?' · ':''}${C[d.c]||''}${up?`<br><span class="up">${up}</span>`:''}${vd?`<br><span class="vd${d.next?' nx':''}">${d.next?'Következő hét: ':''}${vd}</span>`:''}${d.k?`<br><span class="k">${esc(d.k)}</span>`:''}</div><div class="pb"><div><div class="now pr">${ft(d.p)}<small>${esc(d.u)}</small></div>${d.o?`<div class="was">${ft(d.o)}${esc(d.u)}</div>`:''}</div><button class="add" data-k="${esc(kOf(d))}" aria-pressed="${on}" aria-label="${on?'Levétel a listáról':'Listára'}: ${esc(d.n)}">${on?'✓':'+'}</button></div></article>`}
 function grid(){const a=filtered(false).sort(SORT[st.sort]);
  const f=[st.cat&&C[st.cat],st.stores.size&&[...st.stores].map(s=>S[s].n).join(', '),st.nocard&&'kártya nélkül',st.onlyold&&'áthúzott árral',st.q.trim()&&`„${st.q.trim()}”`].filter(Boolean);
- $('cnt').textContent=`${a.length.toLocaleString('hu-HU')} ajánlat`+(f.length?' · '+f.join(' · '):'');
+ $('cnt').innerHTML=esc(`${a.length.toLocaleString('hu-HU')} ajánlat`+(f.length?' · '+f.join(' · '):''))+(st.w?` <span class="wchip">🔔 Figyelés: „${esc(st.wl)}” <button type="button" id="wclr" aria-label="Figyelés szűrő törlése">×</button></span>`:'');
+ const wc=$('wclr');if(wc)wc.onclick=()=>{st.w=null;st.wl='';history.replaceState(null,'',location.pathname);cats();grid()};
  $('grid').innerHTML=a.length?a.slice(0,st.shown).map(card).join(''):`<div class="empty">Erre most nincs akció ezekben a boltokban.<br>Próbálj rövidebb szót, vagy kapcsold ki a szűrőket.</div>`;
  const rest=a.length-st.shown;const mb=$('more');mb.hidden=rest<=0;if(rest>0)mb.textContent=`További ${Math.min(rest,120)} ajánlat (még ${rest})`}
 function lst(){const a=Object.keys(list).map(k=>IDX.get(k)).filter(Boolean);const gone=Object.keys(list).filter(k=>!IDX.has(k));
@@ -316,7 +416,7 @@ function info(){const sts=META.status||{};const per={};D.forEach(d=>{if(!d.next)
  $('sinfo').innerHTML=Object.keys(S).map(k=>{const o=own[k];const msg=!o?'':o.fallback?' <span class="er">Ma a saját forrás nem volt elérhető, ezért az előző napi, még érvényes ajánlatok szerepelnek.</span>':!o.ok?' <span class="er">Ma a saját forrás nem volt elérhető, ezért csak az Árfigyelő adatai szerepelnek.</span>':o.partial?' <span class="er">Ma a lista hiányos lehet (a forrás menet közben hibát adott).</span>':'';return `<div class="sc">${badge(k)} <span class="d">${(per[k]||0).toLocaleString('hu-HU')} aktuális ajánlat</span><p>${esc(S[k].src)}.${msg}${man(k)}</p>${dl(k)}${links[k]?`<a class="lk" href="${esc(links[k])}" target="_blank" rel="noopener">Teljes újság / ajánlatok ↗</a>`:''}</div>`}).join('')+(sts.arfigyelo&&!sts.arfigyelo.ok?`<div class="sc"><p class="er">Az Árfigyelő ma nem volt elérhető; a Spar, Tesco, Auchan és drogéria adatok a legutóbbi sikeres frissítésből hiányozhatnak.</p></div>`:'')}
 function all(){stores();cats();grid();lst()}
 
-$('q').addEventListener('input',e=>{st.q=e.target.value;st.shown=120;cats();grid()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.w=null;st.shown=120;cats();grid()});
 $('sort').onchange=e=>{st.sort=e.target.value;st.shown=120;grid()};
 $('nocard').onchange=e=>{st.nocard=e.target.checked;st.shown=120;cats();grid()};
 $('onlyold').onchange=e=>{st.onlyold=e.target.checked;st.shown=120;cats();grid()};
@@ -329,8 +429,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  const k=ds.rm||ds.inc||ds.dec;if(!k)return;
  if(ds.rm)delete list[k];if(ds.inc)list[k]=Math.min(99,(list[k]||0)+1);if(ds.dec){list[k]-=1;if(list[k]<1)delete list[k]}
  save();grid();lst()});
-$('watch').onclick=()=>{const t=st.q.trim();const body='max ár: \nboltok: \nkizár: \n\nA fenti sorok kitöltése nem kötelező (pl. max ár: 3000, boltok: lidl, aldi, kizár: kapszula). A cím a keresett szó, szókezdetre keres. Az új akciós találatokat minden reggel ide írom be hozzászólásként, és a GitHub e-mailt küld róluk. A figyelés leállításához zárd le ezt az issue-t.';
- window.open('https://github.com/sarikzoltan/heti-akciok/issues/new?title='+encodeURIComponent('Figyelés: '+t)+'&body='+encodeURIComponent(body),'_blank','noopener')};
 $('clr').onclick=()=>{list={};save();grid();lst()};
 $('fab').onclick=()=>document.querySelector('.list').scrollIntoView({block:'start'});
 $('copy').onclick=async()=>{const a=Object.keys(list).map(k=>IDX.get(k)).filter(Boolean);if(!a.length)return;const by={};a.forEach(d=>(by[S[d.s]?.n||d.s]=by[S[d.s]?.n||d.s]||[]).push(d));
@@ -341,6 +439,87 @@ const rl=$('rail');const step=dir=>rl.scrollBy({left:dir*rl.clientWidth*.8,behav
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);rl.tabIndex=0;rl.setAttribute('aria-label','Legnagyobb leárazások, nyilakkal görgethető');
 rl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
 
+// ---------- Figyelőlista (böngészőben mentve + e-mailes értesítés GitHubon) ----------
+const GH='sarikzoltan/heti-akciok';
+let WL=[],DEALS=[],WMK=new Map(),GHW=null,GHERR='',wEdit=null;
+const wStoresSel=new Set();
+try{const v=JSON.parse(localStorage.getItem('akciok-figyelo')||'[]');if(Array.isArray(v))WL=v.filter(x=>x&&typeof x.term==='string')}catch(e){}
+const wSave=()=>{try{localStorage.setItem('akciok-figyelo',JSON.stringify(WL))}catch(e){}};
+const wRule=w=>wMakeRule(w.term,w.max,w.minpct,w.stores,w.excl);
+const wAll=()=>D.concat(DEALS);
+function wFind(r){return wAll().filter(d=>wMatch(r,d)).sort((a,b)=>(!!a.next-!!b.next)||(!!a.deal-!!b.deal)||((a.p||0)-(b.p||0)))}
+const wKey=d=>d.deal?'deal|'+d.s+'|'+d.n:kOf(d)+'|'+d.p+'|'+(d.vf||'');
+function wDesc(r){const a=r.alts.map(x=>x.w.concat(x.ph.map(p=>`"${p}"`)).join(' + '));const out=[];
+ if(r.max)out.push(`max. ${ft(r.max)}`);if(r.minpct)out.push(`min. ${r.minpct}%`);if(r.stores.length)out.push(r.stores.map(s=>WST[s]||s).join(', '));if(r.excl.length)out.push('nem: '+r.excl.join(', '));
+ return{main:a.join(' vagy '),sub:out.join(' · ')}}
+function wRecalc(){WMK=new Map();let nNew=0;for(const w of WL){const f=wFind(wRule(w));const seen=new Set(w.seen||[]);w._f=f;w._new=f.filter(d=>!seen.has(wKey(d))).length;nNew+=w._new;
+  for(const d of f)if(!d.deal){const k=kOf(d);if(!WMK.has(k))WMK.set(k,w.term)}}
+ const b=$('watch');b.innerHTML=`🔔 Figyelés${WL.length?`<small>${WL.length}</small>`:''}${nNew?`<b class="wnb">${nNew} új</b>`:''}`;
+ b.setAttribute('aria-label',`Figyelőlista: ${WL.length} figyelés${nNew?`, ${nNew} új találat`:''}`)}
+function wMailUrl(w){const p=new URLSearchParams({template:'figyeles.yml',title:'Figyelés: '+w.term});
+ if(w.max)p.set('max_ar',w.max);if(w.minpct)p.set('min_kedvezmeny',w.minpct);if(w.stores&&w.stores.length)p.set('boltok',w.stores.map(s=>WST[s]||s).join(', '));if(w.excl&&w.excl.length)p.set('kizar',w.excl.join(', '));
+ return `https://github.com/${GH}/issues/new?`+p.toString()}
+const wSame=(a,b)=>wFold(a).replace(/\s+/g,' ').trim()===wFold(b).replace(/\s+/g,' ').trim();
+function wIssueOf(w){return (GHW||[]).find(i=>wSame(i.rule.term,w.term))}
+async function wLoadGH(force){const ck='akciok-gh-figyeles';
+ if(!force){try{const c=JSON.parse(sessionStorage.getItem(ck)||'null');if(c&&Date.now()-c.t<300000){GHW=c.v;return}}catch(e){}}
+ try{const r=await fetch(`https://api.github.com/repos/${GH}/issues?state=open&per_page=100&creator=${GH.split('/')[0]}`,{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw new Error(r.status===403?'a GitHub most túl sok kérést kapott, pár perc múlva újra megy':'HTTP '+r.status);
+  const a=await r.json();GHW=a.filter(i=>!i.pull_request&&/^\s*figyel[eé]s\s*:/i.test(i.title||'')).map(i=>({n:i.number,url:i.html_url,comments:i.comments,rule:wParseIssue(i),title:i.title,body:i.body||''}));GHERR='';
+  try{sessionStorage.setItem(ck,JSON.stringify({t:Date.now(),v:GHW}))}catch(e){}}
+ catch(e){GHERR=e.message||'hiba';if(!GHW)GHW=null}}
+function wFormRule(){return wMakeRule($('wt').value,wNum($('wmax').value),wNum($('wmin').value),[...wStoresSel],wSplitExcl($('wex').value))}
+function wPrev(){const r=wFormRule();const el=$('wprev');if(!r.alts.length){el.innerHTML='<span class="d">Írd be, mit figyeljek: az előnézet itt mutatja a mostani találatokat.</span>';return}
+ const f=wFind(r);const cur=f.filter(d=>!d.next&&!d.deal);
+ el.innerHTML=`<b>${f.length?`Most ${f.length} találat`:'Most nincs találat'}</b>${f.length?'':' – ha lesz, jelezzük.'}`+(f.length?`<ul>${f.slice(0,4).map(d=>`<li>${badge(d.s)} ${esc(d.deal?d.n:d.n+(d.q?' ('+d.q+')':''))}${d.p?` <b class="pr">${ft(d.p)}</b>`:''}${d.next?' <span class="d">(jövő hét)</span>':''}</li>`).join('')}${f.length>4?`<li class="d">…és még ${f.length-4}</li>`:''}</ul>`:'')+
+  (cur.length&&f.length>40?'<span class="d">Sok a találat: érdemes pontosítani (pl. két szó, max. ár, kizárt szavak).</span>':'')}
+function wStoreChips(){$('wst').innerHTML=Object.keys(WST).map(k=>`<button type="button" class="chip" data-ws="${k}" aria-pressed="${wStoresSel.has(k)}">${esc(WST[k])}</button>`).join('')}
+function wFill(w){$('wmsg').hidden=true;$('wt').value=w?w.term:st.q.trim();$('wmax').value=w&&w.max||'';$('wmin').value=w&&w.minpct||'';$('wex').value=w&&w.excl?w.excl.join(', '):'';
+ wStoresSel.clear();(w&&w.stores||[]).forEach(s=>wStoresSel.add(s));wStoreChips();wEdit=w?w.id:null;$('wsave').textContent=w?'Módosítás mentése':'Mentés a listámra';$('wcancel').hidden=!w;wPrev()}
+function wAdd(mail){const r=wFormRule();if(!r.alts.length){$('wt').focus();$('wprev').innerHTML='<span class="er">Előbb írd be, mit figyeljek.</span>';return}
+ const ex=$('wex').value.trim()?wSplitExcl($('wex').value):[];
+ const data={term:r.term,max:r.max,minpct:r.minpct,stores:r.stores,excl:ex};
+ let w=wEdit?WL.find(x=>x.id===wEdit):WL.find(x=>wSame(x.term,r.term)&&!wEdit);
+ if(w)Object.assign(w,data);else{w=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:new Date().toISOString().slice(0,10)},data);WL.push(w)}
+ w.seen=wFind(wRule(w)).map(wKey);wSave();wRecalc();wFill(null);wList();grid();const iss=wIssueOf(w);
+ $('wmsg').innerHTML=mail?(iss?`Ehhez már fut e-mailes figyelés: a megnyílt GitHub-bejegyzésben a szerkesztéssel („…” → Edit) módosíthatod a feltételeit.`:`Megnyílt a GitHub kitöltött űrlapja: nyomd meg alul a <b>Create</b> gombot. Egy percen belül megjön az első e-mail a mostani találatokkal.`)
+  :`Elmentve: „${esc(w.term)}”.`+(iss?' Az e-mailes figyelés feltételeit a GitHubon kell külön módosítani.':'');$('wmsg').hidden=false;
+ if(mail){window.open(iss?iss.url:wMailUrl(w),'_blank','noopener');setTimeout(()=>wLoadGH(true).then(wList),20000)}}
+function wList(){const ul=$('wlist');
+ if(!WL.length){ul.innerHTML='<p class="d">Még nincs figyelésed. Írd be fent, mit keresel, és mentsd el: a listád ebben a böngészőben marad, és jelezzük, ha új akció jelenik meg rá.</p>';}
+ else ul.innerHTML=WL.map(w=>{const r=wRule(w),ds=wDesc(r),f=w._f||[],best=f.find(d=>d.p&&!d.next),iss=wIssueOf(w);
+  return `<div class="wi" data-id="${esc(w.id)}"><div class="wh"><b>${esc(w.term)}</b>${w._new?`<span class="wnb">${w._new} új</span>`:''}</div>
+  ${ds.sub?`<div class="d">${esc(ds.sub)}</div>`:''}
+  <div class="wm">${f.length?`${f.length} találat${best?` · legolcsóbb ${ft(best.p)}, ${esc(WST[best.s]||best.s)}`:''}`:'Most nincs találat'}</div>
+  <div class="wa"><button type="button" data-wshow="${esc(w.id)}" ${f.length?'':'disabled'}>Mutasd</button>
+  ${iss?`<a href="${esc(iss.url)}" target="_blank" rel="noopener" class="on">✉ E-mail aktív ↗</a>`:`<button type="button" data-wmail="${esc(w.id)}">✉ E-mail kérése</button>`}
+  <button type="button" data-wedit="${esc(w.id)}">Szerkesztés</button><button type="button" data-wdel="${esc(w.id)}" aria-label="Törlés: ${esc(w.term)}">Törlés</button></div></div>`}).join('');
+ const g=$('wgh');
+ if(GHW===null){g.innerHTML=GHERR?`<p class="d er">Az e-mailes figyelések listája most nem tölthető be (${esc(GHERR)}).</p>`:'<p class="d">E-mailes figyelések betöltése…</p>';return}
+ const extra=GHW.filter(i=>!WL.some(w=>wSame(w.term,i.rule.term)));
+ g.innerHTML=`<p class="d">${GHW.length?`${GHW.length} e-mailes figyelés fut a GitHubon.`:'Még nincs e-mailes figyelés.'} Az e-mailt a GitHub küldi a fiókod címére, amikor a figyelő új találatot ír a bejegyzésbe.${GHERR?` <span class="er">(${esc(GHERR)})</span>`:''}</p>`+
+  (extra.length?`<p class="d" style="margin-top:8px">Más eszközről indított, itt még nem mentett figyelések:</p>`+extra.map(i=>`<div class="wi"><div class="wh"><b>${esc(i.rule.term)}</b></div>${wDesc(i.rule).sub?`<div class="d">${esc(wDesc(i.rule).sub)}</div>`:''}<div class="wa"><button type="button" data-wimp="${i.n}">Felvétel a listámra</button><a href="${esc(i.url)}" target="_blank" rel="noopener">Megnyitás ↗</a></div></div>`).join(''):'')}
+function wOpen(){wFill(null);wList();$('wdlg').showModal();if(GHW===null||GHERR)wLoadGH().then(wList)}
+function wApply(r,label,noScroll){st.w=r;st.wl=label;st.q='';$('q').value='';st.shown=120;st.cat='';st.stores.clear();st.nocard=st.onlyold=false;$('nocard').checked=$('onlyold').checked=false;
+ if(D.some(d=>d.next&&wMatch(r,d))){st.nxt=true;$('nxt').checked=true}stores();cats();grid();
+ if(!noScroll){const m=document.querySelector('.main');window.scrollTo({top:m.getBoundingClientRect().top+scrollY-(innerWidth>900?ctl.offsetHeight:0)-8})}}
+window.addEventListener('hashchange',()=>{const hw=(location.hash.match(/^#figyeles=(.*)$/)||[])[1];if(!hw||!D.length)return;let t=hw;try{t=decodeURIComponent(hw)}catch(e){}const w=WL.find(x=>wSame(x.term,t));wApply(w?wRule(w):wMakeRule(t),t)});
+$('watch').onclick=wOpen;
+$('wclose').onclick=()=>$('wdlg').close();
+$('wdlg').addEventListener('click',e=>{if(e.target===$('wdlg'))$('wdlg').close()});
+['wt','wmax','wmin','wex'].forEach(id=>$(id).addEventListener('input',wPrev));
+$('wst').onclick=e=>{const b=e.target.closest('[data-ws]');if(!b)return;const k=b.dataset.ws;wStoresSel.has(k)?wStoresSel.delete(k):wStoresSel.add(k);b.setAttribute('aria-pressed',wStoresSel.has(k));wPrev()};
+$('wsave').onclick=()=>wAdd(false);$('wmailbtn').onclick=()=>wAdd(true);$('wcancel').onclick=()=>wFill(null);
+$('wt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wAdd(false)}});
+$('wdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+ if(ds.wshow){const w=WL.find(x=>x.id===ds.wshow);if(!w)return;w.seen=(w._f||[]).map(wKey);wSave();wRecalc();$('wdlg').close();wApply(wRule(w),w.term);return}
+ if(ds.wmail){const w=WL.find(x=>x.id===ds.wmail);if(w){window.open(wMailUrl(w),'_blank','noopener');$('wmsg').innerHTML='Megnyílt a GitHub kitöltött űrlapja: nyomd meg alul a <b>Create</b> gombot. Egy percen belül megjön az első e-mail a mostani találatokkal.';$('wmsg').hidden=false;setTimeout(()=>wLoadGH(true).then(wList),20000)}return}
+ if(ds.wedit){const w=WL.find(x=>x.id===ds.wedit);if(w){wFill(w);$('wt').focus()}return}
+ if(ds.wdel){const w=WL.find(x=>x.id===ds.wdel);if(!w)return;const iss=wIssueOf(w);
+  WL=WL.filter(x=>x!==w);wSave();wRecalc();wList();grid();
+  $('wmsg').innerHTML=`A(z) „${esc(w.term)}” figyelést töröltem a listádról.`+(iss?` Az e-mailes értesítés a GitHubon tovább fut: <a href="${esc(iss.url)}" target="_blank" rel="noopener">itt zárd le a bejegyzést ↗</a> (alul: „Close issue”).`:'');$('wmsg').hidden=false;return}
+ if(ds.wimp){const i=(GHW||[]).find(x=>x.n==ds.wimp);if(!i)return;const r=i.rule;WL.push({id:Date.now().toString(36),created:new Date().toISOString().slice(0,10),term:r.term,max:r.max,minpct:r.minpct,stores:r.stores,excl:r.excl,seen:wFind(r).map(wKey)});wSave();wRecalc();wList();grid()}});
+
 fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
  META=j.meta||{};D=(j.items||[]).map(d=>{const pct=d.o?Math.round((1-d.p/d.o)*100):0;return Object.assign(d,{pct,sv:d.o?d.o-d.p:0,card:/kártyá|Plus|PENNY Kárty|Clubcard|MySPAR/i.test(d.k||''),_f:fold(d.n+' '+(d.q||'')+' '+(C[d.c]||'')+' '+(S[d.s]?.n||'')),_up:null})});
  D.forEach(d=>d._up=upr(d));IDX=byKey();
@@ -348,7 +527,10 @@ fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);ret
  $('upd').textContent=(g?`Frissítve: ${g.toLocaleString('hu-HU',{timeZone:'Europe/Budapest',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}. `:'')+`${cur.toLocaleString('hu-HU')} aktuális ajánlat, ${Object.keys(S).filter(k=>D.some(d=>d.s===k)).length} lánc. Minden reggel 6:00-ra frissül.`;
  const today=new Date();if(today<=new Date('2026-12-14'))$('note').hidden=false;
  const hq=(location.hash.match(/^#q=(.*)$/)||[])[1];if(hq){try{st.q=decodeURIComponent(hq)}catch(e){st.q=hq}$('q').value=st.q}
+ DEALS=[];for(const [s2,o] of Object.entries(META.status||{}))for(const x of (o&&o.deals)||[])DEALS.push({s:s2,n:x.t,q:'',p:null,vf:x.vf,vt:x.vt,deal:true});
+ wRecalc();
  rail();cmp();info();all();
+ const hw=(location.hash.match(/^#figyeles=(.*)$/)||[])[1];if(hw){let t=hw;try{t=decodeURIComponent(hw)}catch(e){}const w=WL.find(x=>wSame(x.term,t));wApply(w?wRule(w):wMakeRule(t),t,true)}
 }).catch(err=>{$('grid').innerHTML=`<div class="empty">Az ajánlatok most nem tölthetők be (${esc(err.message)}). Próbáld újra pár perc múlva.</div>`;$('upd').textContent='Az adatok nem tölthetők be.'});
 }
 </script>
