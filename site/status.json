@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-19T08:46+01:00",
- "today": "2026-12-19",
- "count": 5035,
+ "generated": "2026-12-20T07:08+01:00",
+ "today": "2026-12-20",
+ "count": 4928,
  "perStore": {
   "muller": 66,
   "prima": 172,
-  "lidl": 243,
-  "aldi": 264,
-  "penny": 420,
-  "metro": 1959,
+  "lidl": 234,
+  "aldi": 152,
+  "penny": 417,
+  "metro": 1969,
   "dm": 86,
-  "tesco": 339,
+  "tesco": 343,
   "spar": 229,
   "auchan": 515,
-  "ross": 742
+  "ross": 745
  },
  "links": {
   "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-17/1",
@@ -32,27 +32,29 @@
   "lidl": {
    "ok": true,
    "count": 236,
-   "sec": 3.5
+   "sec": 6.0
   },
   "aldi": {
    "ok": true,
    "count": 264,
-   "sec": 11.8
+   "sec": 12.7
   },
   "penny": {
-   "ok": true,
-   "count": 397,
-   "sec": 5.5
+   "ok": false,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.penny.hu/api/product-discovery/categories/oesszes-ajanlat-99000000/products?page=0&pageSize=100",
+   "sec": 0.9,
+   "fallback": 397
   },
   "metro": {
    "ok": true,
-   "count": 1959,
-   "sec": 50.9
+   "count": 1969,
+   "sec": 60.8
   },
   "dm": {
-   "ok": true,
-   "count": 86,
-   "sec": 3.1
+   "ok": false,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://product-search.services.dmtech.com/hu/search/static?pageSize=60&currentPage=0&query=%2A&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
+   "sec": 0.4,
+   "fallback": 86
   },
   "muller": {
    "ok": true,
@@ -452,19 +454,18 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1871,
-   "sec": 299.3
+   "count": 1864,
+   "sec": 271.6
   }
  },
  "skipped": {
-  "lidl:P+F": 4,
+  "lidl:P+F": 2,
   "aldi:Otthon és a kertben": 36,
   "aldi:Kényelem és divat": 19,
   "aldi:Szabadidő": 9,
   "aldi:Elektronika": 7,
-  "penny:Non-Food": 10,
-  "metro:Nem élelmiszer": 408,
-  "metro:": 41
+  "metro:Nem élelmiszer": 391,
+  "metro:": 53
  },
  "aldiCats": {
   "Alapvető élelmiszerek": 58,
@@ -487,9 +488,9 @@
   "Pékáru": 3
  },
  "metroCats": {
-  "Élelmiszer": 1643,
-  "Nem élelmiszer": 736,
-  "": 41
+  "Élelmiszer": 1667,
+  "Nem élelmiszer": 712,
+  "": 53
  },
  "items": null
 }
