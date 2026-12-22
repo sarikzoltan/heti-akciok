@@ -1,23 +1,23 @@
 {
- "generated": "2026-12-21T09:45+01:00",
- "today": "2026-12-21",
- "count": 5193,
+ "generated": "2026-12-22T09:45+01:00",
+ "today": "2026-12-22",
+ "count": 5047,
  "perStore": {
   "muller": 16,
   "prima": 172,
-  "lidl": 261,
-  "aldi": 183,
-  "penny": 728,
-  "metro": 1938,
+  "lidl": 263,
+  "aldi": 172,
+  "penny": 726,
+  "metro": 1714,
   "dm": 79,
-  "tesco": 341,
-  "spar": 223,
-  "auchan": 508,
+  "tesco": 340,
+  "spar": 224,
+  "auchan": 597,
   "ross": 744
  },
  "links": {
-  "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-27/1",
   "spar": "https://www.spar.hu/ajanlatok",
+  "tesco": "https://www.tesco.hu/akciok/katalogusok",
   "auchan": "https://auchan.hu/katalogusok",
   "lidl": "https://www.lidl.hu/c/szorolap/s10013623",
   "aldi": "https://www.aldi.hu/ajanlatok",
@@ -31,28 +31,30 @@
  "status": {
   "lidl": {
    "ok": true,
-   "count": 257,
-   "sec": 5.4
+   "count": 259,
+   "sec": 3.4
   },
   "aldi": {
    "ok": true,
-   "count": 295,
-   "sec": 13.9
+   "count": 284,
+   "sec": 10.4
   },
   "penny": {
-   "ok": true,
-   "count": 713,
-   "sec": 10.1
+   "ok": false,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.penny.hu/api/product-discovery/categories/oesszes-ajanlat-99000000/products?page=0&pageSize=100",
+   "sec": 0.7,
+   "fallback": 713
   },
   "metro": {
    "ok": true,
-   "count": 1938,
-   "sec": 61.0
+   "count": 1714,
+   "sec": 52.1
   },
   "dm": {
-   "ok": true,
-   "count": 79,
-   "sec": 3.0
+   "ok": false,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://product-search.services.dmtech.com/hu/search/static?pageSize=60&currentPage=0&query=%2A&popularFacet=Ki%C3%A1rus%C3%ADt%C3%A1s",
+   "sec": 0.3,
+   "fallback": 79
   },
   "muller": {
    "ok": true,
@@ -97,8 +99,8 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1851,
-   "sec": 281.3
+   "count": 1938,
+   "sec": 247.7
   }
  },
  "skipped": {
@@ -108,9 +110,8 @@
   "aldi:Kényelem és divat": 19,
   "aldi:Szabadidő": 11,
   "aldi:Elektronika": 7,
-  "penny:Non-Food": 51,
-  "metro:": 58,
-  "metro:Nem élelmiszer": 386
+  "metro:": 336,
+  "metro:Nem élelmiszer": 331
  },
  "aldiCats": {
   "Alapvető élelmiszerek": 61,
@@ -123,19 +124,19 @@
   "Fagyasztott élelmiszer": 1,
   "Háztartás": 36,
   "Italok": 16,
-  "": 8,
-  "Szépség, egészség": 25,
+  "": 7,
+  "Szépség, egészség": 17,
   "Vegetáriánus & vegán": 2,
   "Kényelem és divat": 19,
   "Szabadidő": 11,
-  "Állateledel és felszerelés": 16,
+  "Állateledel és felszerelés": 14,
   "Elektronika": 7,
   "Pékáru": 3
  },
  "metroCats": {
-  "Élelmiszer": 1634,
-  "": 58,
-  "Nem élelmiszer": 702
+  "Élelmiszer": 1440,
+  "": 336,
+  "Nem élelmiszer": 615
  },
  "items": null
 }
