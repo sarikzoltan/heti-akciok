@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-23T10:49+01:00",
- "today": "2026-12-23",
- "count": 5195,
+ "generated": "2026-12-24T12:22+01:00",
+ "today": "2026-12-24",
+ "count": 4440,
  "perStore": {
   "muller": 16,
   "prima": 172,
-  "lidl": 265,
-  "aldi": 172,
-  "penny": 713,
-  "metro": 1798,
+  "lidl": 172,
+  "aldi": 66,
+  "penny": 548,
+  "metro": 1701,
   "dm": 79,
-  "tesco": 415,
-  "spar": 236,
-  "auchan": 585,
-  "ross": 744
+  "tesco": 490,
+  "auchan": 426,
+  "spar": 1,
+  "ross": 769
  },
  "links": {
   "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2026-12-27/1",
@@ -31,28 +31,28 @@
  "status": {
   "lidl": {
    "ok": true,
-   "count": 261,
-   "sec": 3.7
+   "count": 172,
+   "sec": 2.8
   },
   "aldi": {
    "ok": true,
    "count": 172,
-   "sec": 9.8
+   "sec": 9.2
   },
   "penny": {
    "ok": true,
-   "count": 683,
-   "sec": 10.3
+   "count": 548,
+   "sec": 7.0
   },
   "metro": {
    "ok": true,
-   "count": 1798,
-   "sec": 56.6
+   "count": 1701,
+   "sec": 47.0
   },
   "dm": {
    "ok": true,
    "count": 79,
-   "sec": 3.4
+   "sec": 2.7
   },
   "muller": {
    "ok": true,
@@ -97,8 +97,8 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 2036,
-   "sec": 284.9
+   "count": 1686,
+   "sec": 229.6
   }
  },
  "skipped": {
@@ -109,8 +109,8 @@
   "aldi:Kényelem és divat": 9,
   "aldi:Szabadidő": 2,
   "penny:Non-Food": 35,
-  "metro:": 168,
-  "metro:Nem élelmiszer": 349
+  "metro:": 268,
+  "metro:Nem élelmiszer": 327
  },
  "aldiCats": {
   "Hús, hal, felvágott": 16,
@@ -132,9 +132,9 @@
   "Szabadidő": 2
  },
  "metroCats": {
-  "Élelmiszer": 1498,
-  "": 168,
-  "Nem élelmiszer": 658
+  "Élelmiszer": 1410,
+  "Nem élelmiszer": 628,
+  "": 268
  },
  "items": null
 }
