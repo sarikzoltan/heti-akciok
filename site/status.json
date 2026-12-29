@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-28T08:58+01:00",
- "today": "2026-12-28",
- "count": 3737,
+ "generated": "2026-12-29T11:45+01:00",
+ "today": "2026-12-29",
+ "count": 3461,
  "perStore": {
   "muller": 16,
   "prima": 172,
   "lidl": 253,
   "aldi": 34,
   "penny": 421,
-  "metro": 999,
+  "metro": 947,
   "dm": 79,
-  "spar": 261,
-  "tesco": 424,
-  "auchan": 1078
+  "spar": 39,
+  "tesco": 426,
+  "auchan": 1074
  },
  "links": {
   "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2027-01-02/1",
@@ -31,27 +31,27 @@
   "lidl": {
    "ok": true,
    "count": 250,
-   "sec": 4.0
+   "sec": 4.3
   },
   "aldi": {
    "ok": true,
    "count": 68,
-   "sec": 7.7
+   "sec": 8.5
   },
   "penny": {
    "ok": true,
-   "count": 408,
-   "sec": 4.9
+   "count": 407,
+   "sec": 6.1
   },
   "metro": {
    "ok": true,
-   "count": 999,
-   "sec": 28.1
+   "count": 947,
+   "sec": 32.6
   },
   "dm": {
    "ok": true,
    "count": 79,
-   "sec": 1.9
+   "sec": 7.0
   },
   "muller": {
    "ok": true,
@@ -96,31 +96,30 @@
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1785,
-   "sec": 244.3
+   "count": 1562,
+   "sec": 284.4
   }
  },
  "skipped": {
   "lidl:P+F": 10,
   "lidl:NonFood": 1,
   "aldi:Elektronika": 6,
-  "aldi:Otthon és a kertben": 29,
+  "aldi:Otthon és a kertben": 28,
   "aldi:Kényelem és divat": 13,
   "aldi:Szabadidő": 3,
-  "aldi:": 1,
   "penny:Non-Food": 25,
-  "metro:Nem élelmiszer": 346,
-  "metro:": 41
+  "metro:Nem élelmiszer": 318,
+  "metro:": 119
  },
  "aldiCats": {
   "Szépség, egészség": 6,
-  "": 4,
+  "": 3,
   "Nassolnivalók": 12,
   "Háztartás": 19,
   "Hús, hal, felvágott": 5,
   "Alkoholos italok": 2,
   "Elektronika": 6,
-  "Otthon és a kertben": 29,
+  "Otthon és a kertben": 28,
   "Vegetáriánus & vegán": 1,
   "Tejtermék, tojás": 6,
   "Kényelem és divat": 13,
@@ -130,9 +129,9 @@
   "Szabadidő": 3
  },
  "metroCats": {
-  "Élelmiszer": 889,
-  "Nem élelmiszer": 461,
-  "": 41
+  "Élelmiszer": 841,
+  "Nem élelmiszer": 428,
+  "": 119
  },
  "items": null
 }
