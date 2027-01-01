@@ -1,18 +1,15 @@
 {
- "generated": "2026-12-31T11:36+01:00",
- "today": "2026-12-31",
- "count": 4242,
+ "generated": "2027-01-01T09:05+01:00",
+ "today": "2027-01-01",
+ "count": 3205,
  "perStore": {
-  "muller": 16,
-  "prima": 172,
   "lidl": 248,
   "aldi": 86,
-  "penny": 882,
-  "metro": 906,
-  "dm": 78,
-  "spar": 39,
-  "tesco": 664,
-  "auchan": 1151
+  "penny": 650,
+  "metro": 317,
+  "dm": 72,
+  "tesco": 772,
+  "auchan": 1060
  },
  "links": {
   "tesco": "https://www.tesco.hu/akciok/katalogusok/hipermarket/tesco-ujsag-2027-01-02/1",
@@ -31,73 +28,46 @@
   "lidl": {
    "ok": true,
    "count": 243,
-   "sec": 4.4
+   "sec": 4.2
   },
   "aldi": {
    "ok": true,
    "count": 86,
-   "sec": 9.6
+   "sec": 8.7
   },
   "penny": {
    "ok": true,
-   "count": 862,
-   "sec": 13.1
+   "count": 650,
+   "sec": 7.7
   },
   "metro": {
    "ok": true,
-   "count": 906,
-   "sec": 32.4
+   "count": 317,
+   "sec": 14.7
   },
   "dm": {
    "ok": true,
-   "count": 78,
-   "sec": 2.5
+   "count": 72,
+   "sec": 2.3
   },
   "muller": {
    "ok": true,
-   "count": 16,
+   "count": 0,
    "manual": true,
    "updated": "2026-12-15",
-   "total": 66,
-   "deals": [
-    {
-     "t": "20% kedvezmény minden LORENZ CRUNCHIPS-re",
-     "vf": "2026-12-14",
-     "vt": "2026-12-31"
-    },
-    {
-     "t": "15% kedvezmény a MOGYI 3×100 g popcornra, kesudióra, Caramoonra, Crasssh! hagymás-tejfölös ízűre és a sós mandulára",
-     "vf": "2026-12-14",
-     "vt": "2026-12-31"
-    },
-    {
-     "t": "25% kedvezmény minden FIRE MAX termékre",
-     "vf": "2026-12-14",
-     "vt": "2026-12-31"
-    },
-    {
-     "t": "25% kedvezmény minden 24-120 darabos fehér BELLA CASA teamécsesre",
-     "vf": "2026-12-14",
-     "vt": "2026-12-31"
-    },
-    {
-     "t": "30% kedvezmény minden WELLA SP és WELLA DELUXE hajápoló termékre",
-     "vf": "2026-12-14",
-     "vt": "2026-12-31"
-    }
-   ]
+   "total": 66
   },
   "prima": {
    "ok": true,
-   "count": 172,
+   "count": 0,
    "manual": true,
    "updated": "2026-12-05",
    "total": 172
   },
   "arfigyelo": {
    "ok": true,
-   "count": 1885,
-   "sec": 350.1
+   "count": 1838,
+   "sec": 229.3
   }
  },
  "skipped": {
@@ -107,9 +77,9 @@
   "aldi:Szabadidő": 15,
   "aldi:Kényelem és divat": 20,
   "aldi:Elektronika": 1,
-  "penny:Non-Food": 52,
-  "metro:Nem élelmiszer": 296,
-  "metro:": 115
+  "penny:Non-Food": 49,
+  "metro:Nem élelmiszer": 135,
+  "metro:": 76
  },
  "aldiCats": {
   "Háztartás": 13,
@@ -130,9 +100,9 @@
   "Fagyasztott élelmiszer": 4
  },
  "metroCats": {
-  "Élelmiszer": 800,
-  "Nem élelmiszer": 406,
-  "": 115
+  "Nem élelmiszer": 222,
+  "Élelmiszer": 408,
+  "": 76
  },
  "items": null
 }
